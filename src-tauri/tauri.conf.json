@@ -60,7 +60,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhFRTdCNjJCREQzRTg1OTUKUldTVmhUN2RLN2Juamx3WE1TeWNJSVpNVExyWFZDWHVtVGI3RnNlRTRaMC9NZGlOb0RlMHBia1cK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdENjY5OUNDOTI0M0QwMDAKUldRQTBFT1N6SmxtZlJPVEpZbTJ5QWs5d2ZIZCs5N21MOXNoa1M2LzZiUUVROTJMcXZLeWxYRjcK",
       "endpoints": [
         "https://github.com/KeyElleLF/webeep-sync-v2/releases/latest/download/latest.json"
       ],

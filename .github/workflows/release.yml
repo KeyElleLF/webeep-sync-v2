@@ -49,6 +49,13 @@ jobs:
           merge-multiple: true
           path: release-files
 
+      # `tauri build` signs with whatever key is in the secret and never compares it with the
+      # public key in tauri.conf.json, which installed apps use: a wrong secret would publish
+      # updates that nobody can install. Every .sig must verify against that key; the key IDs are
+      # shown as annotations. No secret here: it only reads the files and the public key.
+      - name: Check the updater signatures
+        run: node scripts/verify-signatures.mjs --dir release-files
+
       # Fails if a platform is missing or the files are not of the tag's version.
       - name: Build latest.json
         run: |

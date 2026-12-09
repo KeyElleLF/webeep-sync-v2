@@ -341,6 +341,10 @@ logica di sync e corsi.
   chiave). CI su ogni push: `.github/workflows/ci.yml` (check, build del frontend, fmt, clippy,
   test su Windows; clippy e test anche su macOS e Ubuntu). **La chiave privata la tiene solo l'utente** (file fuori dal repo + secrets di GitHub):
   mai leggerla né copiarla. Le versioni ≤ 0.1.3 non hanno l'updater: la 0.2.0 va installata a mano.
+  Chiavi ruotate il 2026-12-09 perché la chiave privata vecchia è andata persa con il PC vecchio:
+  tenere una copia di riserva della nuova è compito dell'utente; da allora la release (e la prova a
+  vuoto con «sign») verifica ogni `.sig` contro la `pubkey` di `tauri.conf.json` con
+  `scripts/verify-signatures.mjs` e si ferma, prima di `latest.json`, se la chiave non corrisponde.
 
 ### Limiti noti e idee rimaste aperte
 - Le cartelle OneDrive/SharePoint di Polimi non si possono scaricare dall'app (servono il login

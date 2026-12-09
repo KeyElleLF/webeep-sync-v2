@@ -8,7 +8,7 @@ name: Bundles
 # Pushes build unsigned files. Releases (release.yml) and manual runs ("Run workflow", option
 # "sign") also build the updater files (.sig) with the private key, which only the Build step
 # sees; the "latest.json" job then checks that a release made from these files would have an
-# update for every platform.
+# update for every platform, signed with the key whose public half is in tauri.conf.json.
 on:
   push:
     branches: [main]
@@ -219,6 +219,16 @@ jobs:
           pattern: bundle-*
           merge-multiple: true
           path: release-files
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # The same check as release.yml: every .sig must verify against the public key in
+      # tauri.conf.json (tauri build never compares the secret with it). A wrong secret fails
+      # here, before latest.json is built or uploaded.
+      - name: Check the updater signatures
+        run: node scripts/verify-signatures.mjs --dir release-files
 
       - name: Build latest.json
         run: |
