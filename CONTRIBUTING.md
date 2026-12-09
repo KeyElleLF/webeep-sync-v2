@@ -11,8 +11,14 @@ check it before attaching).
 
 ## Development setup
 
-Requirements: Rust stable (on Windows the MSVC toolchain and the Visual Studio Build Tools with
-the C++ workload), Node 20 or newer, WebView2 (already on Windows 11).
+Requirements: Rust stable and Node 20 or newer, plus the system prerequisites of Tauri 2
+(https://v2.tauri.app/start/prerequisites/):
+
+- **Windows:** the MSVC toolchain and the Visual Studio Build Tools with the C++ workload;
+  WebView2 is already on Windows 11.
+- **macOS:** the Xcode Command Line Tools (`xcode-select --install`).
+- **Linux (Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget
+  file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev`.
 
 ```sh
 npm install
@@ -28,11 +34,28 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 cd ..
 npm run check
+npm test                   # pure frontend functions and the release scripts
 ```
 
-Build the Windows installer with `npm run build:installer` (not `npm run tauri build` alone: the
-script keeps your home folder out of the binary). The installer ends up in
-`src-tauri/target/release/bundle/nsis/`.
+CI runs clippy and the Rust tests on Windows, macOS and Linux (`.github/workflows/ci.yml`).
+
+Build the app with `npm run build:installer` (not `npm run tauri build` alone: the script keeps
+your home folder out of the binary). It builds what the system you are on ships, in
+`src-tauri/target/release/bundle/`: the NSIS installer on Windows, the `.app` and `.dmg` on
+macOS (`npm run build:installer -- --target universal-apple-darwin` for Apple Silicon and Intel
+at once, after `rustup target add aarch64-apple-darwin x86_64-apple-darwin`), the AppImage and
+`.deb` on Linux. The per-system settings are in `src-tauri/tauri.macos.conf.json` (ad-hoc
+signature, needed for Apple Silicon; macOS 12 or newer) and `src-tauri/tauri.linux.conf.json`.
+
+Every push to `main` that touches the app also builds the three systems on GitHub
+(`.github/workflows/bundle.yml`, artifacts of the run in the Actions tab) and checks that the
+Mac and Linux builds start. These builds are not signed for the updater: the private key is used
+only by releases and by manual runs.
+
+**Release dry run** (before tagging, e.g. after changing the workflows): on GitHub open
+**Actions → Bundles → Run workflow** on `main`, with "sign" checked. It builds and signs the three
+systems like a release and adds a `latest-json` artifact with the `latest.json` a release would
+publish, without publishing anything.
 
 ## Releasing a version
 
@@ -41,10 +64,12 @@ npm run release -- 0.2.1 "What changed, shown to users in the update notice"
 ```
 
 The script sets the version in every manifest, commits, tags `v0.2.1` and pushes. The tag
-starts the **Release** workflow (`.github/workflows/release.yml`): it builds the Windows
-installer, signs the update with the private key stored in the repository secrets
-(`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) and publishes a GitHub
-release with `latest.json`. Installed apps check that file and update themselves. The matching
+starts the **Release** workflow (`.github/workflows/release.yml`): it builds the app for
+Windows, macOS (universal) and Linux with `bundle.yml`, signs the updates with the private key
+stored in the repository secrets (`TAURI_SIGNING_PRIVATE_KEY`,
+`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) and, once every build succeeded, publishes one GitHub
+release with all the files and a `latest.json` for every platform
+(`scripts/updater-json.mjs`, which fails if a platform is missing). Installed apps check that file and update themselves. The matching
 public key is in `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`). If the private key is
 lost, installed apps cannot be updated any more: keep a backup of it.
 

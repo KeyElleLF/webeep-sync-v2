@@ -19,7 +19,7 @@ annotate in corsivo nel piano di lavoro (§11).
 | 2 – semestri, stati, pulizia dei corsi superati | ✅ fatta, provata dall'utente (la divisione per semestre funziona) |
 | 3 – bacheca, scadenze, notifiche | ✅ fatta, provata in `tauri dev`. **Niente background** (vedi sotto) |
 | 5 – app installabile | ✅ installer NSIS creato; **non ancora provato installato** dall'utente |
-| 4 – CI, release, updater, Mac/Linux, diagnostica, i18n EN | ⏳ **da fare: è il prossimo passo** |
+| 4 – CI, release, updater, Mac/Linux, diagnostica, i18n EN | ✅ fatta per Windows; **macOS e Linux preparati il 2026-12-09** (build in CI, non ancora rilasciati né provati da una persona) |
 
 Storia riscritta il 2026-11-13 in un unico commit pubblico (`99e1428`, versione 0.1.3) in vista della
 pubblicazione; identità git anonima (`…@users.noreply.github.com`). Guida per sviluppatori in
@@ -182,6 +182,26 @@ logica di sync e corsi.
   copiarlo in `.svelte-kit/ui-mock.js` e caricarlo con
   `await (await import('/@fs/<percorso del progetto>/.svelte-kit/ui-mock.js')).boot({ loggedIn: true })`. Critica salvata in
   `.impeccable/critique/` (27/40 prima di queste modifiche).
+- **macOS e Linux** (decisioni dell'utente del 2026-12-09): macOS con **una sola build
+  universale** (`--target universal-apple-darwin`, Apple Silicon + Intel), firma **ad-hoc**
+  (`signingIdentity: "-"`, senza Apple Developer ID), **macOS 12** minimo
+  (`src-tauri/tauri.macos.conf.json`); Linux con **AppImage + `.deb`**, niente `.rpm`
+  (`src-tauri/tauri.linux.conf.json`, build su `ubuntu-22.04`). Su macOS il token resta nel
+  **Portachiavi** (dopo ogni aggiornamento macOS lo richiede: «Consenti sempre», scritto nel README).
+  **Senza un portachiavi utilizzabile** (Linux senza Secret Service, accesso negato su macOS) il
+  token resta **solo in memoria** per la sessione, con un avviso («dovrai accedere a ogni avvio»;
+  `sessionOnly` in `auth_status`, `auth/store.rs`), **mai su disco**. Build dei 3 sistemi a ogni
+  push su `main` che tocca l'app (`.github/workflows/bundle.yml`, filtro `paths`, più
+  `workflow_dispatch`), **senza firma**: la chiave dell'updater la vedono solo lo step Build della
+  release e dei lanci a mano («Run workflow» con «sign» = prova a vuoto della release, con il job
+  `latest-json`). Action di terzi fissate a uno SHA (review di sicurezza del 2026-12-09). `identifier` invariato (`it.webeepsync.app`, la CLI avvisa per il `.app`
+  finale). Cestino su macOS con `NSFileManager` (non Finder: niente permesso «controllare Finder»).
+  Scorrimento fluido spento su macOS. Testi che cambiano col sistema: `src/lib/platform.ts`
+  (dallo user agent) e i segnaposto `{mod}` (Ctrl+ / ⌘), `{inFileManager}`, `{trash}`,
+  `{inKeychain}`, riempiti da `t()` con le chiavi `os.*`. Il login (cattura di `moodlemobile://`
+  con `on_navigation`) **non è ancora provato** su WKWebView e WebKitGTK: se la finestra si chiude
+  dopo `launch.php` senza token il log lo dice («token redirect was never intercepted»); solo in
+  quel caso si aggiunge il ripiego con `register_uri_scheme_protocol`.
 - La v1 e i dati dell'utente: cartella di sync della v1 in `CLAUDE.local.md`. La prima prova reale
   è stata fatta in una cartella nuova; l'adozione dei file della v1 è verificata solo offline
   (76 file su 76 hanno dimensione e mtime uguali a WeBeep).
@@ -310,11 +330,16 @@ logica di sync e corsi.
   `import.meta.env.PROD`), mostra un avviso con le note (`UpdateBanner`, `src/lib/updates.svelte.ts`);
   Impostazioni → «Aggiornamenti» con versione e «Controlla aggiornamenti». Rilascio:
   `npm run release -- X.Y.Z "note"` (`scripts/release.mjs`: versione nei 5 file, commit, tag
-  annotato con le note, push) → workflow `.github/workflows/release.yml` (tauri-action, Windows,
-  firma con i secrets `TAURI_SIGNING_PRIVATE_KEY`/`_PASSWORD`, `tauri.release.conf.json` attiva
+  annotato con le note, push) → workflow `.github/workflows/release.yml` (dal 2026-12-09: chiama
+  `bundle.yml` per Windows, macOS universale e Linux con firma dei file dell'updater tramite i
+  secrets `TAURI_SIGNING_PRIVATE_KEY`/`_PASSWORD`; poi **un solo** job `publish` genera
+  `latest.json` con `scripts/updater-json.mjs`, che fallisce se manca una piattaforma, e crea la
+  release con un solo `gh release create`: niente corse tra job su `latest.json`; chiavi Windows
+  identiche a prima, `windows-x86_64` e `windows-x86_64-nsis`; `scripts/collect-bundles.mjs` dà i
+  nomi dei file). `tauri.release.conf.json` attiva
   `createUpdaterArtifacts` solo in CI, così `npm run build:installer` in locale non ha bisogno della
   chiave). CI su ogni push: `.github/workflows/ci.yml` (check, build del frontend, fmt, clippy,
-  test). **La chiave privata la tiene solo l'utente** (file fuori dal repo + secrets di GitHub):
+  test su Windows; clippy e test anche su macOS e Ubuntu). **La chiave privata la tiene solo l'utente** (file fuori dal repo + secrets di GitHub):
   mai leggerla né copiarla. Le versioni ≤ 0.1.3 non hanno l'updater: la 0.2.0 va installata a mano.
 
 ### Limiti noti e idee rimaste aperte
@@ -329,11 +354,8 @@ logica di sync e corsi.
 - L'euristica del semestre non usa «nessun materiale»: senza piano di studi i corsi senza file
   datati restano «non noto» (si corregge a mano o importando il piano).
 - Possibile riduzione dell'exe (21 MB dalla 0.1.3, era 13): la libreria PDF e `unwind` pesano circa 8 MB.
-- Fase 4 (prossima): GitHub Actions (fmt, clippy, test su push; build e release sui tag `v*`),
-  updater firmato (`tauri signer generate`: la chiave privata va **solo** nei secrets di GitHub e
-  richiede un intervento dell'utente), build per macOS e Linux, «Esporta diagnostica» redatta,
-  i18n in inglese. Per la condivisione: ripulire i nomi dei docenti in questo file e decidere con
-  l'utente se rendere pubblico il repo.
+- macOS e Linux (2026-12-09): manca la prova di una persona (login SSO, Portachiavi, Cestino,
+  notifiche, aggiornamento da una versione alla successiva) e il primo rilascio con i tre sistemi.
 
 ---
 
@@ -748,9 +770,10 @@ La pulizia parte solo dopo questa conferma, poi segue il flusso sopra.
 2. **SmartScreen:** un `.exe` non firmato mostra "Windows ha protetto il PC" (si apre con
    "Ulteriori informazioni → Esegui comunque"). Opzioni: accettarlo e spiegarlo nel README;
    **SignPath Foundation** (firma gratuita per progetti open source); Azure Trusted Signing (a pagamento).
-3. **macOS:** build via GitHub Actions (`tauri-apps/tauri-action`, target universale Apple
-   Silicon/Intel). Senza Apple Developer ID (99 €/anno) l'app va aperta con tasto destro, Apri,
-   oppure `xattr -dr com.apple.quarantine`. Documentarlo. Linux: AppImage e `.deb`.
+3. **macOS:** build universale Apple Silicon/Intel in GitHub Actions (`bundle.yml`, firma ad-hoc).
+   Senza Apple Developer ID (99 €/anno) l'app si apre da Impostazioni di Sistema → Privacy e
+   sicurezza → «Apri comunque» (sui macOS recenti il tasto destro → Apri non basta più), oppure con
+   `xattr -dr com.apple.quarantine`: scritto nel README. Linux: AppImage e `.deb` (2026-12-09).
 4. **Aggiornamenti automatici:** `tauri-plugin-updater` più GitHub Releases (`latest.json`). Richiede
    una **coppia di chiavi di firma** (`tauri signer generate`). La chiave privata va **solo** nei
    secrets di GitHub, mai nel repo. Senza auto-update i compagni restano su versioni buggate.

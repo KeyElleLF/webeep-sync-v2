@@ -48,7 +48,8 @@ body:
     id: os
     attributes:
       label: System / Sistema
-      placeholder: "windows x86_64"
+      description: Filled in by the app. / Compilato dall'app.
+      placeholder: "windows x86_64 / macos aarch64 / linux x86_64"
   - type: textarea
     id: diagnostics
     attributes:

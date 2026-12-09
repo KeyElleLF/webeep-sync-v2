@@ -31,7 +31,7 @@ behind every decision and the checks done on the real site, are in [`CLAUDE.md`]
 | `auth/` | Login window (SSO in an embedded webview, restricted navigation), parsing and signature check of the mobile-app token (`launch.php` → `moodlemobile://token=…`), token in the OS keyring. |
 | `moodle/` | REST client for `webservice/rest/server.php` (errors come as HTTP 200 with an `exception` field), response types. |
 | `courses/` | Course list: parsing of the Polimi `fullname` (code, name, teachers, parent teaching, section, academic year), course states (current, upcoming, exam pending, passed, past, ignored), semester guess, study plan import (receipt PDF, printed "Piano degli studi" page or pasted table), folder names. |
-| `sync/` | Pure: `tree` (Moodle contents → files and external links), `extract` (file links in HTML), `assign` (assignment attachments), `paths` (Windows-safe names), `plan` (three-way sync), `cleanup` (what to remove for a passed course), `links` (classification of external links). I/O: `download` (atomic `.part` + rename, retries), `execute`, `run` (one sync), `folders`, `retire`, `local` (`safe_join`). |
+| `sync/` | Pure: `tree` (Moodle contents → files and external links), `extract` (file links in HTML), `assign` (assignment attachments), `paths` (names valid on Windows, macOS and Linux: the Windows rules apply everywhere, so a synced folder can be copied between systems), `plan` (three-way sync), `cleanup` (what to remove for a passed course), `links` (classification of external links). I/O: `download` (atomic `.part` + rename, retries), `execute`, `run` (one sync), `folders`, `retire`, `local` (`safe_join`). |
 | `notify/` | Announcements (forum "news"), deadlines (calendar), HTML sanitizing (`ammonia`), notification texts. |
 | `store/` | SQLite (`rusqlite`, bundled): baseline of downloaded files, choices, settings, announcements, links, study plan, history of the syncs that brought files (30 days, for the "Today" page). |
 | `commands/` | Thin Tauri commands: validate input, call the modules above, map errors to user messages. |
@@ -55,9 +55,19 @@ Schema changes are **append-only** migrations in `store/mod.rs` (`MIGRATIONS`, t
 finds a newer schema refuses to open the database, so after adding a migration every user needs
 the new version.
 
-Data locations on Windows: database `%APPDATA%\it.webeepsync.app\webeep-sync.sqlite`, logs
-`%LOCALAPPDATA%\it.webeepsync.app\logs` (7 days), token in Credential Manager (service
-`it.webeepsync.app`). `tauri dev` and the installed app share them.
+Data locations (the app identifier is `it.webeepsync.app`; `tauri dev` and the installed app
+share them):
+
+| | Database `webeep-sync.sqlite` | Logs (7 days) | Token |
+|---|---|---|---|
+| Windows | `%APPDATA%\it.webeepsync.app` | `%LOCALAPPDATA%\it.webeepsync.app\logs` | Credential Manager |
+| macOS | `~/Library/Application Support/it.webeepsync.app` | `~/Library/Logs/it.webeepsync.app` | Keychain |
+| Linux | `~/.local/share/it.webeepsync.app` | `~/.local/share/it.webeepsync.app/logs` | Secret Service |
+
+The token is stored under the service `it.webeepsync.app` (`auth/store.rs`). Without a usable
+credential store (no Secret Service daemon, Keychain access denied) it is kept in memory for the
+session only and the interface says so (`sessionOnly` in `auth_status`); it is never written to
+disk.
 
 ## Frontend (`src`)
 
