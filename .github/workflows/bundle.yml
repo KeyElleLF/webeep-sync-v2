@@ -1,0 +1,208 @@
+name: Bundles
+
+# Builds the app for Windows (NSIS installer), macOS (one universal build for Apple Silicon and
+# Intel, ad-hoc signed) and Linux (AppImage and .deb), checks that the Mac and Linux builds start,
+# and keeps the files as artifacts of the run. It runs on every push to main that touches the app,
+# by hand from the Actions tab, and from release.yml, which publishes what it builds.
+#
+# Pushes build unsigned files. Releases (release.yml) and manual runs ("Run workflow", option
+# "sign") also build the updater files (.sig) with the private key, which only the Build step
+# sees; the "latest.json" job then checks that a release made from these files would have an
+# update for every platform.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "src-tauri/**"
+      - "static/**"
+      - "package.json"
+      - "package-lock.json"
+      - "svelte.config.js"
+      - "vite.config.*"
+      - "scripts/build-installer.mjs"
+      - "scripts/collect-bundles.mjs"
+      - "scripts/updater-json.mjs"
+      - ".github/workflows/bundle.yml"
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Sign the updater files and build latest.json (release dry run)
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      sign:
+        type: boolean
+        default: false
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY:
+        required: false
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            args: ""
+            rust_targets: ""
+            bundle_dir: src-tauri/target/release/bundle
+          - name: macos
+            os: macos-latest
+            args: --target universal-apple-darwin
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+            bundle_dir: src-tauri/target/universal-apple-darwin/release/bundle
+          # The oldest supported Ubuntu: an AppImage runs on systems at least as new as the one
+          # it was built on.
+          - name: linux
+            os: ubuntu-22.04
+            args: ""
+            rust_targets: ""
+            bundle_dir: src-tauri/target/release/bundle
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
+            xvfb dbus
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-12-09
+        with:
+          toolchain: stable
+          targets: ${{ matrix.rust_targets }}
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri -> target
+          key: bundle-${{ matrix.name }}
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      # build-installer.mjs keeps the runner's home folder out of the binaries, as in local builds.
+      # The signing key is given to this step only, and only when signing was asked for.
+      - name: Build
+        shell: bash
+        env:
+          SIGN: ${{ inputs.sign == true }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.sign == true && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.sign == true && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+        run: |
+          args=(${{ matrix.args }})
+          if [ "$SIGN" = "true" ]; then
+            if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+              echo "::error::Signing asked for, but the TAURI_SIGNING_PRIVATE_KEY secret is missing"
+              exit 1
+            fi
+            args+=(--config src-tauri/tauri.release.conf.json)
+          else
+            echo "::notice::Unsigned build: no updater files"
+          fi
+          node scripts/build-installer.mjs "${args[@]}"
+
+      - name: Collect the files to publish
+        shell: bash
+        run: node scripts/collect-bundles.mjs "${{ matrix.bundle_dir }}" dist
+
+      # Universal binary, ad-hoc signature (without it Apple Silicon calls a downloaded app
+      # "damaged"), and the app starts: it creates its database and log folder.
+      - name: Smoke test (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          app="$(find "${{ matrix.bundle_dir }}/macos" -maxdepth 1 -name '*.app' | head -n 1)"
+          exe="$(find "$app/Contents/MacOS" -maxdepth 1 -type f | head -n 1)"
+          archs="$(lipo -archs "$exe")"
+          echo "Architectures: $archs"
+          [[ "$archs" == *x86_64* && "$archs" == *arm64* ]]
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | tee codesign.txt
+          grep -q "Signature=adhoc" codesign.txt
+          "$exe" > app.log 2>&1 & pid=$!
+          sleep 20
+          alive=0; kill -0 "$pid" && alive=1
+          kill "$pid" || true
+          cat app.log
+          [ "$alive" -eq 1 ]
+          test -f "$HOME/Library/Application Support/it.webeepsync.app/webeep-sync.sqlite"
+          ls "$HOME/Library/Logs/it.webeepsync.app"
+
+      # The AppImage starts on a virtual display with a session bus (extracted, as the runner has
+      # no FUSE 2), stays up for 25 s and creates its database.
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          dpkg-deb --info dist/*.deb
+          appimage="$(ls "$PWD"/dist/*.AppImage)"
+          chmod +x "$appimage"
+          cat > smoke.sh <<'SMOKE'
+          "$1" > app.log 2>&1 & pid=$!
+          sleep 25
+          alive=0; kill -0 "$pid" && alive=1
+          kill "$pid" || true
+          sleep 2
+          pkill -f webeep-sync || true
+          cat app.log
+          [ "$alive" -eq 1 ]
+          SMOKE
+          export APPIMAGE_EXTRACT_AND_RUN=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
+          dbus-run-session -- xvfb-run -a bash smoke.sh "$appimage"
+          test -f "$HOME/.local/share/it.webeepsync.app/webeep-sync.sqlite"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bundle-${{ matrix.name }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  # What release.yml would publish as latest.json, built from the files above (dry run: the
+  # URLs point to a release of this version, which may not exist yet).
+  latest-json:
+    name: latest.json
+    needs: bundle
+    if: inputs.sign == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: bundle-*
+          merge-multiple: true
+          path: release-files
+
+      - name: Build latest.json
+        run: |
+          version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          node scripts/updater-json.mjs --dir release-files \
+            --base-url "https://github.com/${{ github.repository }}/releases/download/v$version" \
+            --out latest.json
+          cat latest.json
+          ls -l release-files
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: latest-json
+          path: latest.json
+          retention-days: 14

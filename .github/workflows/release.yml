@@ -1,57 +1,72 @@
 name: Release
 
-# Pushing a tag `vX.Y.Z` (made by `npm run release X.Y.Z`) builds the Windows installer, signs the
-# update with the private key kept in the repository secrets, and publishes a GitHub release with
-# `latest.json`, which installed apps read to update themselves.
+# Pushing a tag `vX.Y.Z` (made by `npm run release X.Y.Z`) builds the app for Windows, macOS and
+# Linux (bundle.yml, with the updater signatures made with the private key kept in the repository
+# secrets), then publishes one GitHub release with every file and a `latest.json` listing all the
+# platforms, which installed apps read to update themselves.
+#
+# The release is created in one step, only after every build succeeded: installed apps never see a
+# half-published release, and latest.json is written once (several jobs updating the same file
+# could overwrite each other's platforms).
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  windows:
-    name: Windows installer
-    runs-on: windows-latest
+  bundles:
+    uses: ./.github/workflows/bundle.yml
+    with:
+      sign: true
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+  publish:
+    name: Publish the release
+    needs: bundles
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
 
       - name: Release notes from the tag message
-        shell: bash
         run: |
           git fetch --tags --force
-          {
-            echo 'NOTES<<END_OF_NOTES'
-            git tag -l --format='%(contents)' "$GITHUB_REF_NAME"
-            echo 'END_OF_NOTES'
-          } >> "$GITHUB_ENV"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > notes.md
+          cat notes.md
 
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
 
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/download-artifact@v8
         with:
-          workspaces: src-tauri -> target
+          pattern: bundle-*
+          merge-multiple: true
+          path: release-files
 
-      - name: Install frontend dependencies
-        run: npm ci
+      # Fails if a platform is missing or the files are not of the tag's version.
+      - name: Build latest.json
+        run: |
+          ls release-files/*.dmg
+          node scripts/updater-json.mjs --dir release-files \
+            --version "${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md \
+            --base-url "https://github.com/${{ github.repository }}/releases/download/$GITHUB_REF_NAME" \
+            --out release-files/latest.json
+          cat release-files/latest.json
+          ls -l release-files
 
-      - uses: tauri-apps/tauri-action@v0
+      - name: Create the release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        with:
-          tagName: ${{ github.ref_name }}
-          releaseName: WeBeep Sync ${{ github.ref_name }}
-          releaseBody: ${{ env.NOTES }}
-          releaseDraft: false
-          prerelease: false
-          includeUpdaterJson: true
-          # Updater artifacts (.sig files) only in CI, where the signing key is available.
-          args: --config src-tauri/tauri.release.conf.json
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release-files/* \
+            --repo "${{ github.repository }}" \
+            --verify-tag \
+            --title "WeBeep Sync $GITHUB_REF_NAME" \
+            --notes-file notes.md

@@ -7,7 +7,8 @@
 // C libraries compiled by build scripts (aws-lc for HTTPS) put the same paths in __FILE__: the
 // `cc` crate passes CFLAGS to the C compiler, with the MSVC or GCC/Clang equivalent option.
 //
-// Usage: npm run build:installer
+// Usage: npm run build:installer [-- <tauri build options>]
+//        e.g. npm run build:installer -- --target universal-apple-darwin (used by CI)
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
@@ -47,7 +48,20 @@ if (/\s/.test(home)) {
   env.CXXFLAGS = withFlag("CXXFLAGS", cTrimFlag(home));
 }
 
-// shell: true lets Windows find npm.cmd; the arguments are fixed, nothing comes from input.
-const result = spawnSync("npm", ["run", "tauri", "build"], { stdio: "inherit", shell: true, env });
+// Extra options go to `tauri build`. shell: true lets Windows find npm.cmd, so they are checked
+// to be plain options or paths (no spaces, quotes or shell characters).
+const SAFE_ARG = /^[A-Za-z0-9_./:=-]+$/;
+const extra = process.argv.slice(2).filter((arg) => arg !== "--");
+const unsafe = extra.find((arg) => !SAFE_ARG.test(arg));
+if (unsafe !== undefined) {
+  console.error(`Opzione non ammessa: ${JSON.stringify(unsafe)}`);
+  process.exit(1);
+}
+
+const result = spawnSync("npm", ["run", "tauri", "--", "build", ...extra], {
+  stdio: "inherit",
+  shell: true,
+  env,
+});
 if (result.error) console.error(result.error.message);
 process.exit(result.status ?? 1);
