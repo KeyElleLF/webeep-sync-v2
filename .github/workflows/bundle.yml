@@ -155,7 +155,8 @@ jobs:
           echo "::notice title=macOS smoke test::archs: $archs; $(grep -E '^Signature=' codesign.txt); running after 20 s; database and log folder created"
 
       # The AppImage starts on a virtual display with a session bus (extracted, as the runner has
-      # no FUSE 2), stays up for 25 s and creates its database.
+      # no FUSE 2), stays up for 25 s and creates its database. pkill -x matches the process name
+      # only: -f would also match this script, whose path contains "webeep-sync-v2".
       - name: Smoke test (Linux)
         if: runner.os == 'Linux'
         shell: bash
@@ -169,7 +170,7 @@ jobs:
           alive=0; kill -0 "$pid" && alive=1
           kill "$pid" || true
           sleep 2
-          pkill -f webeep-sync || true
+          pkill -x webeep-sync || true
           cat app.log
           [ "$alive" -eq 1 ]
           SMOKE
