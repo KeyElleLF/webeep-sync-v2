@@ -29,7 +29,6 @@ export const it = {
   "nav.label": "Sezioni",
   "nav.today": "Oggi",
   "nav.courses": "Corsi",
-  "nav.links": "Link",
   "nav.board": "Bacheca",
   "nav.deadlines": "Scadenze",
   "nav.settings": "Impostazioni",
@@ -144,12 +143,17 @@ export const it = {
   "courses.code": "codice {code}",
   "courses.rename": "Rinomina…",
   "courses.renameOf": "Rinomina la cartella di {name}",
-  "courses.open": "Apri",
-  "courses.openOf": "Apri la cartella di {name}",
-  "courses.lastSync": "Ultimo sync",
-  "courses.lastSyncNothing": "Niente di nuovo",
+  "courses.lastSyncFailed": "Ultimo sync non riuscito: {message}",
   "courses.links": "Link del corso",
-  "courses.linksHint": "Si aprono nel browser",
+  "courses.linksEmpty":
+    "Nessun link per questo corso. Quando il docente mette su WeBeep un link (una cartella " +
+    "OneDrive, le registrazioni, un repository), lo trovi qui dopo il sync.",
+  "courses.linksNotSynced":
+    "Il corso non si sincronizza, quindi i suoi link non sono ancora stati letti. Attiva " +
+    "«Sincronizza» qui sotto: compariranno dopo il prossimo sync.",
+  "courses.linksNone": "Nessun link salvato per questo corso.",
+  "courses.settings": "Impostazioni del corso",
+  "courses.settingsLocked": "Bloccate durante la sincronizzazione",
   "courses.markPassed": "Segna come superato",
   "courses.stateNote":
     "«Superato» e «Ignora» valgono per tutti i corsi dello stesso insegnamento, anche negli " +
@@ -210,19 +214,11 @@ export const it = {
   "plan.matched.other": "{count} corsi di quest'anno ora seguono il piano.",
   "plan.removed": "Piano rimosso: i semestri tornano automatici.",
 
-  "links.markAllSeen": "Segna tutti come visti",
   "links.hint":
     "Link che i docenti mettono su WeBeep al posto dei file (cartelle OneDrive, registrazioni, " +
     "repository). Si aprono nel browser: i file scaricati da lì mettili nella cartella del " +
     "corso, in una sottocartella tua. L'app non li tocca mai.",
   "links.infoLabel": "Che cosa sono questi link",
-  "links.empty":
-    "Nessun link nei corsi sincronizzati. I link compaiono dopo un sync: se un corso ha solo " +
-    "link e nessun file, assicurati che sia selezionato nella scheda Corsi.",
-  "links.nextSemester": "Corsi del prossimo semestre",
-  "links.nextSemesterHint":
-    "Le lezioni non sono ancora iniziate: di solito i link (registrazioni comprese) sono ancora " +
-    "vuoti.",
   "links.openFolder": "Apri cartella del corso",
   "links.group.material": "Materiale",
   "links.group.recording": "Registrazioni e lezioni online",
@@ -306,7 +302,7 @@ export const it = {
   "sync.list.keptLocal": "Modificati da te (non toccati)",
   "sync.list.removed": "Rimossi da WeBeep (la tua copia resta)",
   "sync.list.errors": "Errori",
-  "sync.list.newLinks": "Link nuovi (li trovi nella scheda Link)",
+  "sync.list.newLinks": "Link nuovi (li trovi nella pagina del corso)",
   "sync.removedCount.one": "rimosso da WeBeep",
   "sync.removedCount.other": "rimossi da WeBeep",
   "sync.newLinksCount.one": "link nuovo",

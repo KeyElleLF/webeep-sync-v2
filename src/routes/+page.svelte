@@ -41,7 +41,6 @@
   import CleanupDialog from "$lib/components/CleanupDialog.svelte";
   import CourseList from "$lib/components/CourseList.svelte";
   import Deadlines from "$lib/components/Deadlines.svelte";
-  import Links from "$lib/components/Links.svelte";
   import DevTools from "$lib/components/DevTools.svelte";
   import SupportPanel from "$lib/components/SupportPanel.svelte";
   import UpdateBanner from "$lib/components/UpdateBanner.svelte";
@@ -62,11 +61,10 @@
   import Today from "$lib/components/Today.svelte";
   import { view } from "$lib/view-state.svelte";
 
-  type Tab = "today" | "courses" | "links" | "board" | "deadlines" | "settings";
+  type Tab = "today" | "courses" | "board" | "deadlines" | "settings";
   const TITLES: Record<Tab, MessageKey> = {
     today: "nav.today",
     courses: "nav.courses",
-    links: "nav.links",
     board: "nav.board",
     deadlines: "nav.deadlines",
     settings: "nav.settings",
@@ -74,7 +72,6 @@
   const ICONS: Record<Tab, IconName> = {
     today: "inbox",
     courses: "courses",
-    links: "links",
     board: "board",
     deadlines: "deadlines",
     settings: "settings",
@@ -142,12 +139,11 @@
   const canEdit = $derived(idle && !syncRunning);
   const unread = $derived(announcements.filter((a) => !a.read).length);
   const selectedCount = $derived((courses ?? []).filter((c) => c.selected).length);
-  // Links of passed, ignored or past courses stay saved but are not shown.
-  const activeNames = $derived(
-    new Map((courses ?? []).filter((c) => isActive(c.state)).map((c) => [c.id, courseTitle(c.name)])),
+  // "Oggi" shows the links of active courses only; each course page shows its own.
+  const activeIds = $derived(
+    new Set((courses ?? []).filter((c) => isActive(c.state)).map((c) => c.id)),
   );
-  const visibleLinks = $derived(links.filter((l) => activeNames.has(l.courseId)));
-  const newLinks = $derived(visibleLinks.filter((l) => !l.seen).length);
+  const visibleLinks = $derived(links.filter((l) => activeIds.has(l.courseId)));
   /** New on "Oggi" since it was last looked at: syncs that brought files, announcements, links. */
   const todayNew = $derived.by(() => {
     const after = Math.max(lastOpened ?? Infinity, todayLeft ?? 0);
@@ -158,9 +154,6 @@
       visibleLinks.filter((l) => !l.seen && l.firstSeen > after).length
     );
   });
-  const upcomingIds = $derived(
-    new Set((courses ?? []).filter((c) => c.state === "upcoming").map((c) => c.id)),
-  );
   const navItems = $derived(
     (Object.keys(TITLES) as Tab[]).map((id) => ({
       id,
@@ -169,11 +162,9 @@
       badge:
         id === "board"
           ? unread
-          : id === "links"
-            ? newLinks
-            : id === "today" && tab !== "today"
-              ? todayNew
-              : undefined,
+          : id === "today" && tab !== "today"
+            ? todayNew
+            : undefined,
       alert: shownError?.tab === id && tab !== id,
     })),
   );
@@ -199,7 +190,7 @@
       retry: () => void loadCourses(),
       tab: "courses",
     },
-    "status.readingLinks": { title: "error.links", retry: () => void loadLinks(), tab: "links" },
+    "status.readingLinks": { title: "error.links", retry: () => void loadLinks(), tab: "courses" },
     "status.loggingIn": { title: "error.login", retry: () => void login(), tab: null },
   };
 
@@ -482,13 +473,9 @@
   async function openLink(link: CourseLink) {
     const opened = await attempt("status.openingLink", () => openExternal(link.url));
     if (link.seen || !opened.ok) return;
-    await markLinksSeen(link.id);
-  }
-
-  async function markLinksSeen(id: number | null) {
-    const saved = await attempt("status.saving", () => api.markLinksSeen(id));
+    const saved = await attempt("status.saving", () => api.markLinksSeen(link.id));
     if (!saved.ok) return;
-    links = links.map((l) => (id === null || l.id === id ? { ...l, seen: true } : l));
+    links = links.map((l) => (l.id === link.id ? { ...l, seen: true } : l));
   }
 
   function openPlan() {
@@ -662,8 +649,6 @@
             >{selectedCount} {tn("courses.selected", selectedCount)}</span
           >
           <InfoTip text={t("courses.selectionHint")} label={t("courses.selectionInfoLabel")} />
-        {:else if tab === "links"}
-          <InfoTip text={t("links.hint")} label={t("links.infoLabel")} />
         {:else if tab === "deadlines"}
           <InfoTip text={t("deadlines.hint")} label={t("deadlines.infoLabel")} />
         {/if}
@@ -673,10 +658,6 @@
               {planStatus ? t("plan.loadedButton") : t("plan.importButton")}
             </button>
             <InfoTip text={t("plan.info")} label={t("plan.infoLabel")} />
-          {:else if tab === "links"}
-            <button disabled={!idle || newLinks === 0} onclick={() => markLinksSeen(null)}>
-              {t("links.markAllSeen")}
-            </button>
           {:else if tab === "board"}
             <button disabled={!idle} onclick={refreshBoard}>{t("board.checkNow")}</button>
             <button disabled={!idle || unread === 0} onclick={() => markRead(null)}>
@@ -770,6 +751,8 @@
             <CourseList
               {courses}
               disabled={!canEdit}
+              {syncRunning}
+              {lastSync}
               ontoggle={toggle}
               onrename={rename}
               onstate={(course, state) => setState(course.teachingKey, state)}
@@ -783,15 +766,6 @@
           {:else}
             <p class="muted">{t("courses.notLoaded")}</p>
           {/if}
-        {:else if tab === "links"}
-          <Links
-            links={visibleLinks}
-            courseNames={activeNames}
-            upcoming={upcomingIds}
-            disabled={!idle}
-            onopen={openLink}
-            onfolder={openCourseFolder}
-          />
         {:else if tab === "board"}
           <Board
             {announcements}

@@ -111,12 +111,12 @@ logica di sync e corsi.
   codice con `scroll-behavior: smooth`. **Riepilogo del sync** (`SyncSummary.svelte`): striscia
   compatta con i soli totali non nulli e «Dettagli» per corso (nomi dei file, conflitti, file tolti dal
   docente, errori, link **appena aggiunti** dal docente: non tutti i link del corso, che stanno
-  nella scheda Link); non compare se il sync non ha portato novità.
+  nella pagina del corso); non compare se il sync non ha portato novità.
 - **Seconda critica di impeccable** (2026-11-15, 26/40; interventi scelti dall'utente):
   - **Sync con stato proprio**: in `+page.svelte` `syncRequested` + `progress` (`syncRunning`), non
     più il `busy` condiviso di `run()` (che si azzerava aprendo un avviso a metà sync). `canEdit`
     blocca durante il sync solo ciò che lo tocca (corsi, cartelle, semestre, piano, Cestino);
-    Bacheca, Link e Scadenze restano usabili.
+    Bacheca, Scadenze e i link delle pagine dei corsi restano usabili.
     Ogni sync (anche automatico) manda `sync-started` e poi `sync-finished` o `sync-failed`
     (con `{ message }`): l'interfaccia non resta mai «in sincronizzazione» dopo un errore. Le
     azioni che devono sapere se sono riuscite usano `attempt()` (esito proprio), non la variabile
@@ -132,21 +132,35 @@ logica di sync e corsi.
   - **Errori**: `shownError` dice cosa è fallito (`FAILURES`: titolo, «Riprova», scheda
     d'origine); il banner compare solo su quella scheda, con un pallino rosso sulla voce del menu
     quando si è altrove.
-  - **Corsi a elenco e dettaglio** (dal 2026-11-24, sostituisce le righe con «Cambia»): a sinistra
-    i gruppi (Questo semestre, Prossimo semestre, Esami in sospeso; superati, ignorati e anni
-    precedenti dietro una voce chiusa in fondo) con casella di sync, nome e un solo segnale (spinner,
-    ⚠, «+N», «Non noto»); frecce ↑↓ per spostarsi. A destra il corso scelto (`view.courseSelected`):
-    Sincronizza (interruttore con «Attivato»), Semestre (Automatico · 1° · 2°), Cartella
-    («Rinomina…», «Apri»), Ultimo sync (file arrivati o errore), Link del corso, poi «Segna come
-    superato» (conferma in linea, fuoco sul «No») / «Ignora» / «Ripristina». Nell'intestazione
-    «N corsi da sincronizzare» con la «i» e «Importa piano di studi»; la cartella radice si cambia
-    solo nelle Impostazioni.
+  - **Corsi a elenco e pagina del corso** (dal 2026-11-24, sostituisce le righe con «Cambia»): a
+    sinistra i gruppi (Questo semestre, Prossimo semestre, Esami in sospeso; superati, ignorati e
+    anni precedenti dietro una voce chiusa in fondo) con casella di sync, nome e un solo segnale
+    (spinner, ⚠, «+N», «Non noto»; nessun segnale per i link nuovi); frecce ↑↓ per spostarsi.
+    Nell'intestazione «N corsi da sincronizzare» con la «i» e «Importa piano di studi»; la cartella
+    radice si cambia solo nelle Impostazioni. **A destra la pagina della materia** (2026-12-09,
+    decisione dell'utente: si studia una materia alla volta e si cambia corso dall'elenco; mockup
+    `.impeccable/mockups/corso-pagina.html`), `CourseDetail.svelte` per il corso scelto
+    (`view.courseSelected`), in quest'ordine: (1) **uso**: nome, «Docente · AA · codice», una riga
+    con l'esito dell'ultimo sync di questa sessione («Ultimo sync: 9 dic, 09:12 · 3 file nuovi o
+    aggiornati» con «Dettagli» per i nomi dei file; errore = icona rossa e frase; durante il sync
+    «Sincronizzazione in corso…»), «Apri cartella del corso» in alto a destra, poi «Link del corso»
+    con la «i» e i link divisi per tipo (Materiale e Registrazioni aperti, «Altri link» chiuso con il
+    conteggio, aperto se contiene un link nuovo; `src/lib/course-links.ts`, test in
+    `tests/course-links.test.mjs`): righe con nome, host e la sezione di WeBeep solo se dice qualcosa
+    in più del gruppo, pallino cobalto finché il link non si apre; senza link una frase (corso
+    sincronizzato / non sincronizzato / non attivo); (2) **«Impostazioni del corso»** nel riquadro a
+    righe: Sincronizza (interruttore con «Attivato»), Semestre (Automatico · 1° · 2°), Cartella
+    («Rinomina…»); (3) «Segna come superato» (conferma in linea, fuoco sul «No») / «Ignora» /
+    «Ripristina». Durante il sync le impostazioni sono bloccate («Bloccate durante la
+    sincronizzazione»), mentre link e «Apri cartella del corso» restano usabili. **La scheda Link
+    è stata tolta** lo stesso giorno (niente badge dei link nuovi nel menu: li conta «Oggi»; niente
+    «Segna tutti come visti»).
   - **Coerenza e tastiera**: nomi dei corsi con lo stesso stile ovunque (dal 2026-11-24 in Title Case
     con `courseTitle()`, non più `.course-name` in maiuscoletto); «Aggiorna»
     in Bacheca e Scadenze; un solo bottone pieno per schermata; righe delle scadenze cliccabili con
     tempo relativo; filtri e selezione conservati tra le schede (`src/lib/view-state.svelte.ts`);
     fuoco intrappolato nei dialoghi (`src/lib/focus-trap.ts`); scorciatoie Ctrl+R/F5 (sync, al
-    posto del ricaricamento della finestra) e Ctrl+1…6 (schede, «Oggi» per prima), indicate nei tooltip; scheda
+    posto del ricaricamento della finestra) e Ctrl+1…5 (schede, «Oggi» per prima), indicate nei tooltip; scheda
     «Lingua / Language» separata nelle Impostazioni.
   - **Schermata «Oggi»** (2026-11-24, scelta dell'utente: la «C» dei mockup con due aggiunte; vedi
     `CLAUDE.local.md`): prima scheda e schermata d'apertura (dopo il primo sync; prima si apre su
@@ -231,12 +245,12 @@ logica di sync e corsi.
     `notify`, `links`, `study_plan`, `today`, `dump`, `shared`).
   - `background.rs`: controlli periodici a finestra aperta. `logging.rs`: log su file.
     `window.rs`: istanza singola. `state.rs`: `AppState` (Store + guard «un sync alla volta»).
-- `src/`: `routes/+page.svelte` (guscio dell'app e stato: schede Oggi, Corsi, Link, Bacheca,
+- `src/`: `routes/+page.svelte` (guscio dell'app e stato: schede Oggi, Corsi, Bacheca,
   Scadenze, Impostazioni), `lib/api.ts` (wrapper tipizzati di tutti i comandi), `lib/components/*`,
   `lib/format.ts`, `lib/links.ts` (link sempre nel browser), `lib/styles.css`.
   **Layout da desktop** (2026-11-12): barra laterale (`Sidebar.svelte`, con «Sincronizza ora»),
-  contenuto a tutta larghezza, barra di stato in basso; corsi a elenco e dettaglio
-  (`CourseList.svelte`, `CourseItem.svelte`, `CourseDetail.svelte`), scadenze in righe a colonne,
+  contenuto a tutta larghezza, barra di stato in basso; corsi a elenco e pagina del corso
+  (`CourseList.svelte`, `CourseItem.svelte`, `CourseDetail.svelte` con i link del corso), scadenze in righe a colonne,
   bacheca a due pannelli (elenco + lettura, frecce ↑↓),
   pulizia dei corsi superati in un modale (fuoco su «Chiedimelo più tardi»). Finestra 1180×760,
   minimo 960×560; sotto i 1050 px barra laterale e colonne si stringono. Niente layout a colonna
@@ -246,12 +260,14 @@ logica di sync e corsi.
   risponde ai nomi dei comandi di `api.ts` con dati inventati) e si monta a mano
   `/src/routes/+page.svelte` con `mount` di `/node_modules/.vite/deps/svelte.js?v=<hash>`.
 
-- **Scheda Link** (2026-11-12, richiesta dell'utente): i moduli `url` esterni (cartelle OneDrive,
+- **Link dei corsi** (2026-11-12, richiesta dell'utente; dal 2026-12-09 nella pagina del corso, la
+  scheda Link non c'è più): i moduli `url` esterni (cartelle OneDrive,
   registrazioni, GitHub, Kaggle…) salvati a ogni sync (`store/links.rs`), con il nome che il docente
-  ha dato su WeBeep, raggruppati per corso in Materiale / Registrazioni e lezioni online / Altri link
-  (chiuso). Solo corsi attivi; solo link http(s). Al primo sync di un corso nessun link è «nuovo»;
-  dopo, i link aggiunti dal docente hanno l'etichetta «nuovo» (badge nella barra laterale) finché non
-  si aprono, e il sync automatico manda una notifica (non per i corsi silenziati). «Apri cartella del
+  ha dato su WeBeep, divisi in Materiale / Registrazioni e lezioni online / Altri link
+  (chiuso). Solo link http(s); «Oggi» mostra solo quelli dei corsi attivi. Al primo sync di un corso
+  nessun link è «nuovo»; dopo, i link aggiunti dal docente hanno il pallino «nuovo» (e contano nel
+  badge di «Oggi») finché non si aprono, e il sync automatico manda una notifica (non per i corsi
+  silenziati). «Apri cartella del
   corso» crea la cartella se manca e la apre in Esplora file: lì l'utente mette i file scaricati a
   mano, che l'app non tocca mai (sono fuori dalla baseline).
 
@@ -267,7 +283,6 @@ logica di sync e corsi.
   Machine Learning risulta del **2°** semestre. Fixture redatta in `fixtures/study_plan/`; il PDF vero
   si prova a mano con il test `real_plan_pdf` (ignorato, `WEBEEP_PLAN_PDF=<percorso>`).
   Release con `panic = "unwind"` (non più `abort`) perché un PDF strano non chiuda l'app.
-  Nella scheda Link i corsi del prossimo semestre stanno in una sezione chiusa in fondo.
   **La ricevuta non si può più scaricare** dai Servizi Online (verificato il 2026-11-12), quindi si
   accettano anche: la pagina **Carriera didattica → Piano degli studi** salvata in PDF con Ctrl+P
   (layout «a schede»: etichetta prima di ogni valore, nomi a capo, intestazione e piè di pagina
@@ -304,8 +319,8 @@ logica di sync e corsi.
 
 ### Limiti noti e idee rimaste aperte
 - Le cartelle OneDrive/SharePoint di Polimi non si possono scaricare dall'app (servono il login
-  Microsoft del Politecnico e un'app registrata con il consenso dell'amministratore): la scheda Link
-  dà solo il link. Non si vede quando il docente aggiunge file dentro una cartella OneDrive. I link
+  Microsoft del Politecnico e un'app registrata con il consenso dell'amministratore): la pagina del
+  corso dà solo il link. Non si vede quando il docente aggiunge file dentro una cartella OneDrive. I link
   scritti nel testo delle sezioni o delle etichette (non moduli `url`) non sono raccolti.
 - Gli allegati degli avvisi non si scaricano dall'app: «Apri su WeBeep» nel browser. Il clic sulla
   notifica non apre l'avviso specifico.

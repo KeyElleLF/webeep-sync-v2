@@ -21,24 +21,23 @@ App desktop **non ufficiale** che tiene una copia locale del materiale dei corsi
   versione viene salvata accanto alla tua (`… (WeBeep aggiornato AAAA-MM-GG).pdf`). I file rimossi
   dal docente vengono solo segnalati, mai cancellati.
 - **Corsi dell'anno accademico in corso, divisi per semestre:** questo semestre, prossimo
-  semestre, esami in sospeso. Scegli un corso per vederne e cambiarne sync, semestre e cartella,
-  l'ultimo sync e i link. Importando il piano di studi ogni corso prende da solo il semestre
+  semestre, esami in sospeso. Importando il piano di studi ogni corso prende da solo il semestre
   giusto.
-- **Scheda Link:** cartelle OneDrive, registrazioni delle lezioni e repository che i docenti
-  pubblicano al posto dei file, raggruppati per corso, con i nuovi in evidenza.
+- **Una pagina per ogni corso:** la sua cartella a un clic, com'è andato l'ultimo sync e i link
+  che i docenti pubblicano al posto dei file (cartelle OneDrive, registrazioni delle lezioni,
+  repository), divisi per tipo e con i nuovi in evidenza. Sotto, le impostazioni del corso: sync,
+  semestre, nome della cartella.
 - **Bacheca degli avvisi e scadenze** (consegne e quiz dei prossimi 14 giorni), con notifiche di
   sistema.
 - **Corsi superati:** segni un corso come superato e l'app propone di spostare i file nel
   Cestino (solo quelli che ha scaricato lei, mai quelli che hai modificato o aggiunto tu).
 - **Riusa la cartella di WeBeep Sync v1:** i file già presenti e identici non vengono riscaricati.
 - Interfaccia in **italiano e inglese**, sempre scura. Da tastiera: Ctrl+R o F5 sincronizza,
-  Ctrl+1…Ctrl+6 cambiano scheda.
+  Ctrl+1…Ctrl+5 cambiano scheda.
 
 L'app lavora solo mentre la finestra è aperta: chiudendola si chiude tutto.
 
 ![Corsi](docs/screenshots/courses-it.jpg)
-
-![Scheda Link](docs/screenshots/links-it.jpg)
 
 ![Bacheca](docs/screenshots/announcements-it.jpg)
 
@@ -96,7 +95,7 @@ stampa.
 - **Come segno un corso come superato?** In Corsi, scegli il corso e poi «Segna come superato». Vale
   per tutti i corsi dello stesso insegnamento, anche degli anni precedenti.
 - **L'app può scaricare le cartelle OneDrive?** No: serve il login Microsoft del Politecnico. La
-  scheda Link ti dà il link; quello che scarichi mettilo nella cartella del corso («Apri cartella
+  pagina del corso ti dà il link; quello che scarichi mettilo nella cartella del corso («Apri cartella
   del corso»), l'app non lo tocca mai.
 - **Dove sono i log?** In `%LOCALAPPDATA%\it.webeepsync.app\logs` (una settimana). Non contengono
   né la password né il token di accesso.

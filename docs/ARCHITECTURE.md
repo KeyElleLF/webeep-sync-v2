@@ -63,8 +63,9 @@ Data locations on Windows: database `%APPDATA%\it.webeepsync.app\webeep-sync.sql
 
 SvelteKit in SPA mode (`adapter-static`). `routes/+page.svelte` is the app shell and holds the
 state; `lib/api.ts` has typed wrappers for every Tauri command; `lib/components/` has one
-component per page or dialog (Today, course list and detail, links, board, deadlines,
-settings, study plan dialog, cleanup dialog). The app opens on Today (`Today.svelte`): a diary
+component per page or dialog (Today, course list and course page, board, deadlines,
+settings, study plan dialog, cleanup dialog). The course page (`CourseDetail.svelte`) holds the
+course's links grouped by kind (`lib/course-links.ts`), then its settings. The app opens on Today (`Today.svelte`): a diary
 of the last 7 days built from the sync history, announcements and new links, with the coming
 deadlines beside it. The interface is always dark (palette in `lib/styles.css`). Links from
 WeBeep always open in the system browser (`lib/links.ts`).

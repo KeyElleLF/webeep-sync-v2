@@ -21,24 +21,23 @@ An unofficial desktop app that keeps a local copy of the course material of
   new version is saved next to yours (`… (WeBeep aggiornato YYYY-MM-DD).pdf`). Files removed by the
   teacher are only reported, never deleted.
 - **Courses of the current academic year, split by semester:** this semester, next semester,
-  exams pending. Pick a course to see and change its sync, semester and folder, its last sync and
-  its links. Import your study plan and every course gets the right semester automatically.
-- **Links page:** OneDrive folders, lesson recordings and repositories that teachers post instead
-  of files, grouped by course, with the new ones highlighted.
+  exams pending. Import your study plan and every course gets the right semester automatically.
+- **A page for each course:** its folder one click away, how its last sync went, and the links
+  that teachers post instead of files (OneDrive folders, lesson recordings, repositories), grouped
+  by kind with the new ones highlighted. Below them, the course's settings: sync, semester,
+  folder name.
 - **Announcements and deadlines** (assignments and quizzes of the next 14 days), with system
   notifications.
 - **Passed courses:** mark a course as passed and the app offers to move its files to the
   Recycle Bin (only the files it downloaded, never the ones you changed or added).
 - **Takes over a WeBeep Sync v1 folder:** files already there and identical are not downloaded
   again.
-- **Italian and English** interface, always dark. Keyboard: Ctrl+R or F5 syncs, Ctrl+1 to Ctrl+6
+- **Italian and English** interface, always dark. Keyboard: Ctrl+R or F5 syncs, Ctrl+1 to Ctrl+5
   switch tabs.
 
 The app works only while its window is open: closing it quits everything.
 
 ![Courses](docs/screenshots/courses-en.jpg)
-
-![Links page](docs/screenshots/links-en.jpg)
 
 ![Announcements](docs/screenshots/announcements-en.jpg)
 
@@ -97,7 +96,7 @@ dialog.
 - **Why are some folder names in Italian when the app is in English?** Folder names come from
   WeBeep, which the app always reads in Italian, so that they never change and your files never
   move.
-- **Can the app download OneDrive folders?** No: they need the Polimi Microsoft login. The Links
+- **Can the app download OneDrive folders?** No: they need the Polimi Microsoft login. The course
   page gives you the link; put what you download in the course folder ("Open course folder"),
   the app never touches it.
 - **Where are the logs?** In `%LOCALAPPDATA%\it.webeepsync.app\logs` (one week). They contain

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Corsi tab: the courses in groups on the left, the chosen one in detail on the right.
+  // The Corsi tab: the courses in groups on the left, the page of the chosen one on the right.
   import type { CourseLink, CourseRow, ManualState } from "$lib/api";
   import { SECTIONS, type RowStatus } from "$lib/format";
   import { t } from "$lib/i18n/index.svelte";
@@ -10,9 +10,14 @@
 
   interface Props {
     courses: CourseRow[];
-    /** Links of every course (the detail shows those of the chosen one). */
+    /** Links of every course (the course page shows those of the chosen one). */
     links: CourseLink[];
+    /** Course settings are off; links and folders stay usable. */
     disabled: boolean;
+    /** A sync is running (the course page says why its settings are off). */
+    syncRunning: boolean;
+    /** When the last sync of this session ended (Unix seconds). */
+    lastSync: number | null;
     ontoggle: (course: CourseRow, selected: boolean) => void;
     onrename: (course: CourseRow, folder: string) => void;
     onstate: (course: CourseRow, state: ManualState | null) => void;
@@ -29,6 +34,8 @@
     courses,
     links,
     disabled,
+    syncRunning,
+    lastSync,
     ontoggle,
     onrename,
     onstate,
@@ -115,7 +122,7 @@
         onclick={() => (view.showAllCourses = !view.showAllCourses)}
       >
         <Icon name="chevron" size={14} class="chevron" />
-        {t("courses.section.others")}
+        <span class="ellipsis">{t("courses.section.others")}</span>
         <span class="count">{extraCount}</span>
       </button>
       {#if view.showAllCourses}
@@ -133,6 +140,8 @@
           course={chosen}
           siblings={siblings(chosen)}
           {disabled}
+          {syncRunning}
+          {lastSync}
           status={results.get(chosen.id) ?? null}
           syncing={chosen.selected && chosen.name === syncingName}
           links={links.filter((l) => l.courseId === chosen.id)}
@@ -183,6 +192,7 @@
   }
 
   .count {
+    flex: none;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
@@ -206,6 +216,9 @@
     color: var(--muted);
     font-size: var(--fs-sm);
     font-weight: 600;
+    /* One line also in the narrow list of a small window. */
+    white-space: nowrap;
+    overflow: hidden;
   }
 
   .more:hover:not(:disabled) {

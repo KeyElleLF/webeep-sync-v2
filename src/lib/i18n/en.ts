@@ -31,7 +31,6 @@ export const en: Record<keyof typeof it, string> = {
   "nav.label": "Sections",
   "nav.today": "Today",
   "nav.courses": "Courses",
-  "nav.links": "Links",
   "nav.board": "Announcements",
   "nav.deadlines": "Deadlines",
   "nav.settings": "Settings",
@@ -147,12 +146,17 @@ export const en: Record<keyof typeof it, string> = {
   "courses.code": "code {code}",
   "courses.rename": "Rename…",
   "courses.renameOf": "Rename the folder of {name}",
-  "courses.open": "Open",
-  "courses.openOf": "Open the folder of {name}",
-  "courses.lastSync": "Last sync",
-  "courses.lastSyncNothing": "Nothing new",
+  "courses.lastSyncFailed": "Last sync failed: {message}",
   "courses.links": "Course links",
-  "courses.linksHint": "They open in the browser",
+  "courses.linksEmpty":
+    "No links for this course. When the teacher puts a link on WeBeep (a OneDrive folder, the " +
+    "recordings, a repository), you will find it here after the sync.",
+  "courses.linksNotSynced":
+    "This course is not synced, so its links have not been read yet. Turn on “Sync” below: " +
+    "they will appear after the next sync.",
+  "courses.linksNone": "No links saved for this course.",
+  "courses.settings": "Course settings",
+  "courses.settingsLocked": "Locked while syncing",
   "courses.markPassed": "Mark as passed",
   "courses.stateNote":
     "“Passed” and “Ignore” apply to all courses of the same subject, in other academic " +
@@ -212,18 +216,11 @@ export const en: Record<keyof typeof it, string> = {
   "plan.matched.other": "{count} courses of this year now follow the plan.",
   "plan.removed": "Plan removed: semesters are automatic again.",
 
-  "links.markAllSeen": "Mark all as seen",
   "links.hint":
     "Links that teachers put on WeBeep instead of files (OneDrive folders, recordings, " +
     "repositories). They open in the browser: put the files you download from there in the " +
     "course folder, in a subfolder of your own. The app never touches them.",
   "links.infoLabel": "What these links are",
-  "links.empty":
-    "No links in the synced courses. Links appear after a sync: if a course has only links " +
-    "and no files, make sure it is selected in the Courses tab.",
-  "links.nextSemester": "Next semester's courses",
-  "links.nextSemesterHint":
-    "Lectures have not started yet: links (recordings included) are usually still empty.",
   "links.openFolder": "Open course folder",
   "links.group.material": "Material",
   "links.group.recording": "Recordings and online lectures",
@@ -307,7 +304,7 @@ export const en: Record<keyof typeof it, string> = {
   "sync.list.keptLocal": "Changed by you (left untouched)",
   "sync.list.removed": "Removed from WeBeep (your copy stays)",
   "sync.list.errors": "Errors",
-  "sync.list.newLinks": "New links (in the Links tab)",
+  "sync.list.newLinks": "New links (on the course page)",
   "sync.removedCount.one": "removed from WeBeep",
   "sync.removedCount.other": "removed from WeBeep",
   "sync.newLinksCount.one": "new link",
