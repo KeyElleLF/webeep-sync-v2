@@ -7,7 +7,7 @@ App desktop **non ufficiale** che tiene una copia locale del materiale dei corsi
 
 > Progetto non ufficiale, non affiliato al Politecnico di Milano.
 
-![Oggi](docs/screenshots/today-it.jpg)
+![Oggi](docs/screenshots/today-it.png)
 
 ## Cosa fa
 
@@ -37,9 +37,9 @@ App desktop **non ufficiale** che tiene una copia locale del materiale dei corsi
 
 L'app lavora solo mentre la finestra è aperta: chiudendola si chiude tutto.
 
-![Corsi](docs/screenshots/courses-it.jpg)
+![Corsi](docs/screenshots/courses-it.png)
 
-![Bacheca](docs/screenshots/announcements-it.jpg)
+![Bacheca](docs/screenshots/announcements-it.png)
 
 ## Installazione
 

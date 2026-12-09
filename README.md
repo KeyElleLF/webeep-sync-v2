@@ -7,7 +7,7 @@ An unofficial desktop app that keeps a local copy of the course material of
 
 > Unofficial project, not affiliated with Politecnico di Milano.
 
-![Today](docs/screenshots/today-en.jpg)
+![Today](docs/screenshots/today-en.png)
 
 ## What it does
 
@@ -37,9 +37,9 @@ An unofficial desktop app that keeps a local copy of the course material of
 
 The app works only while its window is open: closing it quits everything.
 
-![Courses](docs/screenshots/courses-en.jpg)
+![Courses](docs/screenshots/courses-en.png)
 
-![Announcements](docs/screenshots/announcements-en.jpg)
+![Announcements](docs/screenshots/announcements-en.png)
 
 ## Install
 
