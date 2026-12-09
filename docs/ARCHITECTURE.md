@@ -33,7 +33,7 @@ behind every decision and the checks done on the real site, are in [`CLAUDE.md`]
 | `courses/` | Course list: parsing of the Polimi `fullname` (code, name, teachers, parent teaching, section, academic year), course states (current, upcoming, exam pending, passed, past, ignored), semester guess, study plan import (receipt PDF, printed "Piano degli studi" page or pasted table), folder names. |
 | `sync/` | Pure: `tree` (Moodle contents → files and external links), `extract` (file links in HTML), `assign` (assignment attachments), `paths` (Windows-safe names), `plan` (three-way sync), `cleanup` (what to remove for a passed course), `links` (classification of external links). I/O: `download` (atomic `.part` + rename, retries), `execute`, `run` (one sync), `folders`, `retire`, `local` (`safe_join`). |
 | `notify/` | Announcements (forum "news"), deadlines (calendar), HTML sanitizing (`ammonia`), notification texts. |
-| `store/` | SQLite (`rusqlite`, bundled): baseline of downloaded files, choices, settings, announcements, links, study plan. |
+| `store/` | SQLite (`rusqlite`, bundled): baseline of downloaded files, choices, settings, announcements, links, study plan, history of the syncs that brought files (30 days, for the "Today" page). |
 | `commands/` | Thin Tauri commands: validate input, call the modules above, map errors to user messages. |
 | `background.rs` | Periodic checks while the window is open (announcements, deadlines, automatic sync). |
 
@@ -63,8 +63,10 @@ Data locations on Windows: database `%APPDATA%\it.webeepsync.app\webeep-sync.sql
 
 SvelteKit in SPA mode (`adapter-static`). `routes/+page.svelte` is the app shell and holds the
 state; `lib/api.ts` has typed wrappers for every Tauri command; `lib/components/` has one
-component per page or dialog (courses table, links, board, deadlines, settings, study plan
-dialog, cleanup dialog). The interface is always dark (palette in `lib/styles.css`). Links from
+component per page or dialog (Today, course list and detail, links, board, deadlines,
+settings, study plan dialog, cleanup dialog). The app opens on Today (`Today.svelte`): a diary
+of the last 7 days built from the sync history, announcements and new links, with the coming
+deadlines beside it. The interface is always dark (palette in `lib/styles.css`). Links from
 WeBeep always open in the system browser (`lib/links.ts`).
 
 The frontend can be tried without an account: start the Vite dev server and define a fake

@@ -7,17 +7,22 @@ An unofficial desktop app that keeps a local copy of the course material of
 
 > Unofficial project, not affiliated with Politecnico di Milano.
 
-![Course list](docs/screenshots/courses-en.jpg)
+![Today](docs/screenshots/today-en.jpg)
 
 ## What it does
 
+- **Opens on "Today":** what arrived in the last 7 days, day by day (the files of each sync,
+  announcements, links added by teachers) and the deadlines of the next 14 days. What came in
+  since you last opened the app has a blue dot; each item opens the file in File Explorer, the
+  course folder, the announcement or the link.
 - **Downloads the material of your courses**, folders included: nested folders, files inside
   pages, assignment attachments, ZIP files saved with the right extension.
 - **Never overwrites your work.** If you annotate some slides and the teacher updates them, the
   new version is saved next to yours (`… (WeBeep aggiornato YYYY-MM-DD).pdf`). Files removed by the
   teacher are only reported, never deleted.
 - **Courses of the current academic year, split by semester:** this semester, next semester,
-  exams pending. Import your study plan and every course gets the right semester automatically.
+  exams pending. Pick a course to see and change its sync, semester and folder, its last sync and
+  its links. Import your study plan and every course gets the right semester automatically.
 - **Links page:** OneDrive folders, lesson recordings and repositories that teachers post instead
   of files, grouped by course, with the new ones highlighted.
 - **Announcements and deadlines** (assignments and quizzes of the next 14 days), with system
@@ -26,9 +31,12 @@ An unofficial desktop app that keeps a local copy of the course material of
   Recycle Bin (only the files it downloaded, never the ones you changed or added).
 - **Takes over a WeBeep Sync v1 folder:** files already there and identical are not downloaded
   again.
-- **Italian and English** interface.
+- **Italian and English** interface, always dark. Keyboard: Ctrl+R or F5 syncs, Ctrl+1 to Ctrl+6
+  switch tabs.
 
 The app works only while its window is open: closing it quits everything.
+
+![Courses](docs/screenshots/courses-en.jpg)
 
 ![Links page](docs/screenshots/links-en.jpg)
 
@@ -55,12 +63,13 @@ settings and files stay. Coming from an older version? Install 0.2.0 once by han
 1. **Log in to WeBeep** with your Polimi account: the official Polimi login page opens in a
    dedicated window.
 2. **Choose the folder** where courses are saved (the WeBeep Sync v1 folder works too).
-3. Check the selected courses and press **"Sync now"**.
+3. Check the selected courses and press **"Sync now"**: the button fills up as the sync goes on.
+   From the next start the app opens on "Today".
 
 ### Study plan (optional, recommended)
 
-Courses → **Import study plan** reads from your study plan whether each subject is in the 1st or
-2nd semester. You can use:
+Courses → **Import study plan** (top right) reads from your study plan whether each subject is
+in the 1st or 2nd semester. You can use:
 
 - the **study plan receipt** (PDF), if you kept it;
 - the page **Servizi Online → "Carriera didattica" → "Piano degli studi"** saved as PDF
@@ -82,9 +91,9 @@ dialog.
 ## FAQ
 
 - **Where are my files?** In the folder you chose, one subfolder per course. A course folder can
-  be renamed from the course list ("Change").
-- **How do I mark a course as passed?** In the course list, "Passed". It applies to every course
-  of the same subject, previous years included.
+  be renamed in Courses: pick the course, then "Rename…".
+- **How do I mark a course as passed?** In Courses, pick the course, then "Mark as passed". It
+  applies to every course of the same subject, previous years included.
 - **Why are some folder names in Italian when the app is in English?** Folder names come from
   WeBeep, which the app always reads in Italian, so that they never change and your files never
   move.

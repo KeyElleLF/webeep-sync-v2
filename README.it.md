@@ -7,17 +7,22 @@ App desktop **non ufficiale** che tiene una copia locale del materiale dei corsi
 
 > Progetto non ufficiale, non affiliato al Politecnico di Milano.
 
-![Lista dei corsi](docs/screenshots/courses-it.jpg)
+![Oggi](docs/screenshots/today-it.jpg)
 
 ## Cosa fa
 
+- **Si apre su «Oggi»:** cosa è arrivato negli ultimi 7 giorni, giorno per giorno (i file di ogni
+  sync, gli avvisi, i link aggiunti dai docenti) e le scadenze dei prossimi 14 giorni. Ciò che è
+  arrivato dopo l'ultima apertura ha un pallino blu; da ogni voce apri il file in Esplora file, la
+  cartella del corso, l'avviso o il link.
 - **Scarica il materiale dei tuoi corsi**, cartelle comprese: cartelle annidate, file dentro le
   pagine, allegati delle consegne, ZIP salvati con l'estensione giusta.
 - **Non sovrascrive mai il tuo lavoro.** Se annoti delle slide e il docente le aggiorna, la nuova
   versione viene salvata accanto alla tua (`… (WeBeep aggiornato AAAA-MM-GG).pdf`). I file rimossi
   dal docente vengono solo segnalati, mai cancellati.
 - **Corsi dell'anno accademico in corso, divisi per semestre:** questo semestre, prossimo
-  semestre, esami in sospeso. Importando il piano di studi ogni corso prende da solo il semestre
+  semestre, esami in sospeso. Scegli un corso per vederne e cambiarne sync, semestre e cartella,
+  l'ultimo sync e i link. Importando il piano di studi ogni corso prende da solo il semestre
   giusto.
 - **Scheda Link:** cartelle OneDrive, registrazioni delle lezioni e repository che i docenti
   pubblicano al posto dei file, raggruppati per corso, con i nuovi in evidenza.
@@ -26,9 +31,12 @@ App desktop **non ufficiale** che tiene una copia locale del materiale dei corsi
 - **Corsi superati:** segni un corso come superato e l'app propone di spostare i file nel
   Cestino (solo quelli che ha scaricato lei, mai quelli che hai modificato o aggiunto tu).
 - **Riusa la cartella di WeBeep Sync v1:** i file già presenti e identici non vengono riscaricati.
-- Interfaccia in **italiano e inglese**.
+- Interfaccia in **italiano e inglese**, sempre scura. Da tastiera: Ctrl+R o F5 sincronizza,
+  Ctrl+1…Ctrl+6 cambiano scheda.
 
 L'app lavora solo mentre la finestra è aperta: chiudendola si chiude tutto.
+
+![Corsi](docs/screenshots/courses-it.jpg)
 
 ![Scheda Link](docs/screenshots/links-it.jpg)
 
@@ -56,12 +64,13 @@ Account, impostazioni e file restano. Hai una versione precedente? Installa una 
 1. **Accedi a WeBeep** con il tuo account Polimi: si apre la pagina di login ufficiale del
    Politecnico, in una finestra dedicata.
 2. **Scegli la cartella** dove salvare i corsi (va bene anche quella di WeBeep Sync v1).
-3. Controlla i corsi selezionati e premi **«Sincronizza ora»**.
+3. Controlla i corsi selezionati e premi **«Sincronizza ora»**: il bottone si riempie man mano che
+   il sync avanza. Dall'avvio successivo l'app si apre su «Oggi».
 
 ### Piano di studi (facoltativo, consigliato)
 
-Corsi → **Importa piano di studi** legge dal tuo piano se ogni insegnamento è del 1° o del 2°
-semestre. Puoi usare:
+Corsi → **Importa piano di studi** (in alto a destra) legge dal tuo piano se ogni insegnamento
+è del 1° o del 2° semestre. Puoi usare:
 
 - la **ricevuta del piano degli studi** (PDF), se l'hai conservata;
 - la pagina **Servizi Online → «Carriera didattica» → «Piano degli studi»** salvata in PDF
@@ -83,9 +92,9 @@ stampa.
 ## Domande frequenti
 
 - **Dove sono i file?** Nella cartella che hai scelto, una sottocartella per corso. La cartella di
-  un corso si può rinominare dalla lista dei corsi («Cambia»).
-- **Come segno un corso come superato?** Nella lista dei corsi, «Superato». Vale per tutti i corsi
-  dello stesso insegnamento, anche degli anni precedenti.
+  un corso si rinomina in Corsi: scegli il corso, poi «Rinomina…».
+- **Come segno un corso come superato?** In Corsi, scegli il corso e poi «Segna come superato». Vale
+  per tutti i corsi dello stesso insegnamento, anche degli anni precedenti.
 - **L'app può scaricare le cartelle OneDrive?** No: serve il login Microsoft del Politecnico. La
   scheda Link ti dà il link; quello che scarichi mettilo nella cartella del corso («Apri cartella
   del corso»), l'app non lo tocca mai.
