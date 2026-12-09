@@ -15,6 +15,7 @@
   import type { SyncProgress } from "$lib/api";
   import { locale, t, tn } from "$lib/i18n/index.svelte";
   import { courseTitle } from "$lib/course-title";
+  import { shortcutLabel } from "$lib/platform";
   import Icon from "./Icon.svelte";
 
   // "Sincronizza ora" (prototype .impeccable/mockups/sync-button.html, chosen on 2026-11-24).
@@ -141,7 +142,7 @@
     {/if}
     {#each items as item, i (item.id)}
       <button
-        title="{item.label} (Ctrl+{i + 1})"
+        title="{item.label} ({shortcutLabel(String(i + 1))})"
         bind:this={buttons[item.id]}
         class="nav-item"
         class:active={current === item.id}
@@ -165,7 +166,7 @@
     <button
       bind:this={syncButton}
       class="primary sync-button"
-      title="{t('sync.now')} (Ctrl+R)"
+      title="{t('sync.now')} ({shortcutLabel('R')})"
       class:busy={syncing}
       disabled={!canSync || syncing}
       onclick={onsync}

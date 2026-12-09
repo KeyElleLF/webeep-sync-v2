@@ -57,6 +57,7 @@
   import Sidebar from "$lib/components/Sidebar.svelte";
   import Icon, { type IconName } from "$lib/components/Icon.svelte";
   import { installSmoothScroll } from "$lib/smooth-scroll";
+  import { PLATFORM } from "$lib/platform";
   import SyncSummary from "$lib/components/SyncSummary.svelte";
   import Today from "$lib/components/Today.svelte";
   import { view } from "$lib/view-state.svelte";
@@ -132,6 +133,9 @@
   let checkingUpdate = $state(false);
   let updateMessage = $state<string | null>(null);
   const showUpdate = $derived(availableUpdate() !== null && !updateDismissed());
+  /** The token could not be saved in the system keychain: say so once per session. */
+  let sessionNoticeClosed = $state(false);
+  const showSessionNotice = $derived(!!session?.sessionOnly && !sessionNoticeClosed);
 
   const idle = $derived(busy === null);
   const syncRunning = $derived(syncRequested || backgroundSync || progress !== null);
@@ -311,7 +315,7 @@
 
   async function logout() {
     await run("status.loggingOut", api.logout);
-    session = { loggedIn: false, fullname: null, moodleRelease: null };
+    session = { loggedIn: false, fullname: null, moodleRelease: null, sessionOnly: false };
     shownError = null;
     results = new Map();
     courses = null;
@@ -540,7 +544,7 @@
 
   const TAB_ORDER = Object.keys(TITLES) as Tab[];
 
-  /** Ctrl+R or F5 syncs (instead of reloading the window), Ctrl+1…5 opens a tab. */
+  /** Ctrl+R (⌘R) or F5 syncs (instead of reloading the window), Ctrl+1…5 (⌘1…5) opens a tab. */
   function shortcut(event: KeyboardEvent) {
     if (!session?.loggedIn || planOpen || (cleanups.length > 0 && !cleanupLater)) return;
     const ctrl = event.ctrlKey || event.metaKey;
@@ -581,7 +585,8 @@
 
   onMount(() => {
     refresh();
-    const removeSmoothScroll = installSmoothScroll();
+    // macOS already smooths and accelerates the wheel: its native scrolling stays.
+    const removeSmoothScroll = PLATFORM === "macos" ? () => {} : installSmoothScroll();
     // Only the installed app updates itself (a dev build would offer the release over itself).
     let updateTimer: ReturnType<typeof setInterval> | undefined;
     if (import.meta.env.PROD) {
@@ -692,9 +697,17 @@
         </div>
       {/if}
 
-      {#if suggestions.length > 0 || showUpdate}
+      {#if suggestions.length > 0 || showUpdate || showSessionNotice}
         <div class="banners">
           <UpdateBanner />
+          {#if showSessionNotice}
+            <section class="card suggestion" role="status">
+              <p>{t("session.memoryOnly")}</p>
+              <div class="buttons">
+                <button onclick={() => (sessionNoticeClosed = true)}>{t("common.close")}</button>
+              </div>
+            </section>
+          {/if}
           {#each suggestions as s (s.courseId)}
             <section class="card suggestion">
               <p>
@@ -785,7 +798,11 @@
                 <div class="set-row">
                   <div class="set-label">
                     <span>{t("settings.loggedInAsName", { name: session.fullname ?? "" })}</span>
-                    <span class="set-desc">{t("settings.accountHint")}</span>
+                    <span class="set-desc"
+                      >{session.sessionOnly
+                        ? t("settings.accountHintSessionOnly")
+                        : t("settings.accountHint")}</span
+                    >
                   </div>
                   <div class="set-ctl">
                     <button onclick={logout} disabled={!canEdit}>{t("settings.logout")}</button>

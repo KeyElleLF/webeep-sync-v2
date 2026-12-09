@@ -5,6 +5,8 @@ export interface SessionInfo {
   loggedIn: boolean;
   fullname: string | null;
   moodleRelease: string | null;
+  /** No usable system keychain: the token is kept in memory until the app closes. */
+  sessionOnly: boolean;
 }
 
 export interface DumpReport {

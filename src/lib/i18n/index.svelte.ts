@@ -2,6 +2,7 @@
 // which must have exactly the same keys: TypeScript reports any missing or extra key.
 // Content from WeBeep (course names, announcements…) is never translated: the app always asks
 // WeBeep for Italian content, so folder names never change (see CLAUDE.md, "Verifiche").
+import { PLATFORM, modifierPrefix } from "../platform";
 import { en } from "./en";
 import { it } from "./it";
 
@@ -24,7 +25,7 @@ export function setLang(next: Lang): void {
   document.documentElement.lang = next;
 }
 
-/** Italian if Windows (the webview) is in Italian, English otherwise. */
+/** Italian if the system (the webview) is in Italian, English otherwise. */
 export function systemLang(): Lang {
   return navigator.language?.toLowerCase().startsWith("it") ? "it" : "en";
 }
@@ -37,10 +38,22 @@ export function locale(): string {
 /** Text of `key`, with `{name}` placeholders replaced by `params`. */
 export function t(key: MessageKey, params?: Params): string {
   const text = DICTIONARIES[current][key] ?? it[key];
-  if (!params) return text;
+  if (!text.includes("{")) return text;
+  const all: Params = { ...systemWords(), ...params };
   return text.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in params ? String(params[name]) : match,
+    name in all ? String(all[name]) : match,
   );
+}
+
+/** Placeholders every text can use for what differs between Windows, macOS and Linux. */
+function systemWords(): Params {
+  const dictionary = DICTIONARIES[current];
+  return {
+    mod: modifierPrefix(),
+    inFileManager: dictionary[`os.inFileManager.${PLATFORM}`],
+    trash: dictionary[`os.trash.${PLATFORM}`],
+    inKeychain: dictionary[`os.inKeychain.${PLATFORM}`],
+  };
 }
 
 /** Keys with a singular and a plural form: `<base>.one` and `<base>.other`. */

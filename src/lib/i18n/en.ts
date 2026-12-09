@@ -8,6 +8,19 @@ export const en: Record<keyof typeof it, string> = {
   "language.it": "Italiano",
   "language.en": "English",
 
+  "os.inFileManager.windows": "in File Explorer",
+  "os.inFileManager.macos": "in Finder",
+  "os.inFileManager.linux": "in the file manager",
+  "os.trash.windows": "Recycle Bin",
+  "os.trash.macos": "Trash",
+  "os.trash.linux": "Trash",
+  "os.inKeychain.windows": "in the Windows Credential Manager",
+  "os.inKeychain.macos": "in the macOS Keychain",
+  "os.inKeychain.linux": "in the system keyring (Secret Service)",
+  "session.memoryOnly":
+    "The system keychain is not available, so the access token is not saved: you will have " +
+    "to sign in every time you start the app.",
+
   "common.close": "Close",
   "common.retry": "Retry",
   "common.save": "Save",
@@ -50,7 +63,7 @@ export const en: Record<keyof typeof it, string> = {
   "status.updatingCourse": "Updating the course…",
   "status.savingSemester": "Saving the semester…",
   "status.saving": "Saving…",
-  "status.trashing": "Moving the files to the Recycle Bin…",
+  "status.trashing": "Moving the files to the {trash}…",
   "status.savingSettings": "Saving settings…",
   "status.syncing": "Syncing…",
   "status.readingLinks": "Loading links…",
@@ -172,7 +185,7 @@ export const en: Record<keyof typeof it, string> = {
   "plan.info":
     "From your study plan the app reads whether each subject is in the 1st or 2nd semester and " +
     "sorts the courses automatically. You can use the PDF receipt, the “Piano degli studi” page " +
-    "of the Servizi Online saved as PDF (Ctrl+P), or its table copied and pasted. Only the " +
+    "of the Servizi Online saved as PDF ({mod}P), or its table copied and pasted. Only the " +
     "codes, names and semesters of the subjects are kept.",
   "plan.intro":
     "From your study plan the app reads whether each subject is in the 1st or 2nd semester and " +
@@ -189,8 +202,8 @@ export const en: Record<keyof typeof it, string> = {
   "plan.chooseFile": "Choose file…",
   "plan.pasteLabel": "Or paste the table of subjects",
   "plan.pastePlaceholder":
-    "Select the table on the “Piano degli studi” page, copy it (Ctrl+C) and paste it here " +
-    "(Ctrl+V)",
+    "Select the table on the “Piano degli studi” page, copy it ({mod}C) and paste it here " +
+    "({mod}V)",
   "plan.readTable": "Read the table",
   "plan.noReceipt": "Don't have the receipt?",
   "plan.how.before": "It can no longer be downloaded from the Polimi Servizi Online. Instead, open",
@@ -202,11 +215,11 @@ export const en: Record<keyof typeof it, string> = {
     "and paste it above: this way the app sees only the table;",
   "plan.how.pdf.label": "for the PDF:",
   "plan.how.pdf.text":
-    "Ctrl+P → “Save as PDF”. To leave out your personal data, select the table first and in " +
+    "{mod}P → “Save as PDF”. To leave out your personal data, select the table first and in " +
     "the print window choose “Selection only” (under “More settings”).",
   "plan.note":
     "Only the codes, names and semesters of the subjects are kept: personal data, teachers and " +
-    "grades are not saved, and the file never leaves your PC. Semester choices made by hand are " +
+    "grades are not saved, and the file never leaves your computer. Semester choices made by hand are " +
     "replaced by the plan; you can always change them again from the course list.",
   "plan.imported.one":
     "Done: read {count} subject ({first} in the 1st semester, {second} in the 2nd).",
@@ -315,20 +328,20 @@ export const en: Record<keyof typeof it, string> = {
   "cleanup.question.before.one": "Move the",
   "cleanup.question.before.other": "Move the",
   "cleanup.question.after.one":
-    "file downloaded from WeBeep ({size}) to the Recycle Bin, even if it was already there " +
-    "from v1 and recognised as identical? You can restore it from the Recycle Bin. Files you " +
+    "file downloaded from WeBeep ({size}) to the {trash}, even if it was already there " +
+    "from v1 and recognised as identical? You can restore it from the {trash}. Files you " +
     "added to the folder yourself are not touched.",
   "cleanup.question.after.other":
-    "files downloaded from WeBeep ({size}) to the Recycle Bin, including those already there " +
-    "from v1 and recognised as identical? You can restore them from the Recycle Bin. Files you " +
+    "files downloaded from WeBeep ({size}) to the {trash}, including those already there " +
+    "from v1 and recognised as identical? You can restore them from the {trash}. Files you " +
     "added to the folder yourself are not touched.",
   "cleanup.includeModified.one": "Also delete the file you changed",
   "cleanup.includeModified.other": "Also delete the {count} files you changed",
-  "cleanup.confirm": "Yes, move to the Recycle Bin",
+  "cleanup.confirm": "Yes, move to the {trash}",
   "cleanup.keep": "No, keep them",
   "cleanup.later": "Ask me later",
-  "cleanup.trashed.one": "{count} file moved to the Recycle Bin ({size}).",
-  "cleanup.trashed.other": "{count} files moved to the Recycle Bin ({size}).",
+  "cleanup.trashed.one": "{count} file moved to the {trash} ({size}).",
+  "cleanup.trashed.other": "{count} files moved to the {trash} ({size}).",
   "cleanup.keptModified.one": "{count} file you changed was left where it was.",
   "cleanup.keptModified.other": "{count} files you changed were left where they were.",
   "cleanup.skipped.one": "{count} file not moved (maybe open in another program).",
@@ -345,7 +358,7 @@ export const en: Record<keyof typeof it, string> = {
   "today.inCourses.other": "in {count} courses",
   "today.openFolder": "Open folder",
   "today.show": "Show",
-  "today.showOf": "Show {name} in File Explorer",
+  "today.showOf": "Show {name} {inFileManager}",
   "today.conflict":
     "You had changed “{name}”: your copy stays as it is, the new version is saved next to it.",
   "today.readOnBoard": "Read in Announcements",
@@ -363,7 +376,10 @@ export const en: Record<keyof typeof it, string> = {
   "settings.logout": "Log out",
   "settings.loggedInAsName": "Signed in as {name}",
   "settings.accountHint":
-    "The access token stays only on this PC, in the Windows Credential Manager.",
+    "The access token stays only on this computer, {inKeychain}.",
+  "settings.accountHintSessionOnly":
+    "The system keychain is not available: the access token stays only in memory and you " +
+    "will have to sign in again at every start.",
   "settings.autosyncHint": "Downloads what is new in the selected courses at regular intervals.",
   "settings.notificationsTitle": "System notifications",
   "settings.notificationsHint": "New files, announcements and deadlines within 24 hours.",
@@ -401,10 +417,10 @@ export const en: Record<keyof typeof it, string> = {
     "location (the ones you have changed stay where they are and a new copy is downloaded).",
   "settings.cleanupWhen": "When I mark a course as passed",
   "settings.cleanup.ask": "ask me whether to delete the files",
-  "settings.cleanup.always": "move the files to the Recycle Bin right away",
+  "settings.cleanup.always": "move the files to the {trash} right away",
   "settings.cleanup.never": "never delete the files",
   "settings.cleanupHint":
-    "Only files downloaded by the app and not changed by you are moved to the Recycle Bin.",
+    "Only files downloaded by the app and not changed by you are moved to the {trash}.",
 
   "dev.title": "Developer tools · Phase 0",
   "dev.rawHint.before":

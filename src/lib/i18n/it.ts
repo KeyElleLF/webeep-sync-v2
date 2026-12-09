@@ -6,6 +6,21 @@ export const it = {
   "language.it": "Italiano",
   "language.en": "English",
 
+  // Words that change with the operating system; texts use them as {inFileManager},
+  // {trash} and {inKeychain} (see `t()`), and {mod} for the Ctrl/⌘ key.
+  "os.inFileManager.windows": "in Esplora file",
+  "os.inFileManager.macos": "nel Finder",
+  "os.inFileManager.linux": "nel gestore dei file",
+  "os.trash.windows": "Cestino",
+  "os.trash.macos": "Cestino",
+  "os.trash.linux": "Cestino",
+  "os.inKeychain.windows": "nel Gestore credenziali di Windows",
+  "os.inKeychain.macos": "nel Portachiavi di macOS",
+  "os.inKeychain.linux": "nel portachiavi di sistema (Secret Service)",
+  "session.memoryOnly":
+    "Il portachiavi di sistema non è disponibile, quindi il token d'accesso non viene salvato: " +
+    "dovrai accedere a ogni avvio dell'app.",
+
   "common.close": "Chiudi",
   "common.retry": "Riprova",
   "common.save": "Salva",
@@ -169,7 +184,7 @@ export const it = {
   "plan.info":
     "Dal tuo piano degli studi l'app legge se ogni insegnamento è del 1° o del 2° semestre e " +
     "divide i corsi in automatico. Va bene la ricevuta in PDF, la pagina «Piano degli studi» dei " +
-    "Servizi Online salvata in PDF (Ctrl+P) oppure la sua tabella copiata e incollata. Si " +
+    "Servizi Online salvata in PDF ({mod}P) oppure la sua tabella copiata e incollata. Si " +
     "tengono solo codici, nomi e semestri degli insegnamenti.",
   "plan.intro":
     "Dal tuo piano degli studi l'app legge se ogni insegnamento è del 1° o del 2° semestre e " +
@@ -187,8 +202,8 @@ export const it = {
   "plan.chooseFile": "Scegli file…",
   "plan.pasteLabel": "Oppure incolla la tabella degli insegnamenti",
   "plan.pastePlaceholder":
-    "Seleziona la tabella nella pagina «Piano degli studi», copiala (Ctrl+C) e incollala qui " +
-    "(Ctrl+V)",
+    "Seleziona la tabella nella pagina «Piano degli studi», copiala ({mod}C) e incollala qui " +
+    "({mod}V)",
   "plan.readTable": "Leggi la tabella",
   "plan.noReceipt": "Non hai la ricevuta?",
   "plan.how.before": "Dai Servizi Online del Polimi non si può più scaricare. Apri invece",
@@ -200,11 +215,11 @@ export const it = {
     "copiala e incollala qui sopra: così l'app vede solo la tabella;",
   "plan.how.pdf.label": "per il PDF:",
   "plan.how.pdf.text":
-    "Ctrl+P → «Salva come PDF». Per non includere i tuoi dati, seleziona prima la tabella e " +
+    "{mod}P → «Salva come PDF». Per non includere i tuoi dati, seleziona prima la tabella e " +
     "nella finestra di stampa scegli «Solo selezione» (in «Altre impostazioni»).",
   "plan.note":
     "Si tengono solo codici, nomi e semestri degli insegnamenti: dati personali, docenti e voti " +
-    "non vengono salvati, e il file non lascia il tuo PC. Le scelte del semestre fatte a mano " +
+    "non vengono salvati, e il file non lascia il tuo computer. Le scelte del semestre fatte a mano " +
     "vengono sostituite dal piano; puoi sempre cambiarle di nuovo dalla lista dei corsi.",
   "plan.imported.one":
     "Fatto: letto {count} insegnamento ({first} del 1° semestre, {second} del 2°).",
@@ -343,7 +358,7 @@ export const it = {
   "today.inCourses.other": "in {count} corsi",
   "today.openFolder": "Apri cartella",
   "today.show": "Mostra",
-  "today.showOf": "Mostra {name} in Esplora file",
+  "today.showOf": "Mostra {name} {inFileManager}",
   "today.conflict":
     "Avevi modificato «{name}»: la tua copia resta com'è, la versione nuova è salvata accanto.",
   "today.readOnBoard": "Leggi nella Bacheca",
@@ -361,7 +376,10 @@ export const it = {
   "settings.logout": "Esci",
   "settings.loggedInAsName": "Connesso come {name}",
   "settings.accountHint":
-    "Il token d'accesso resta solo su questo PC, nel Gestore credenziali di Windows.",
+    "Il token d'accesso resta solo su questo computer, {inKeychain}.",
+  "settings.accountHintSessionOnly":
+    "Il portachiavi di sistema non è disponibile: il token d'accesso resta solo in memoria " +
+    "e dovrai accedere di nuovo a ogni avvio.",
   "settings.autosyncHint": "Scarica le novità dei corsi selezionati a intervalli regolari.",
   "settings.notificationsTitle": "Notifiche di sistema",
   "settings.notificationsHint": "File nuovi, avvisi della bacheca e scadenze entro 24 ore.",
