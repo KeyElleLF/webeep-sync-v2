@@ -117,7 +117,8 @@ jobs:
           else
             echo "::notice::Unsigned build: no updater files"
           fi
-          node scripts/build-installer.mjs "${args[@]}"
+          set -o pipefail
+          node scripts/build-installer.mjs "${args[@]}" 2>&1 | tee build.log
 
       - name: Collect the files to publish
         shell: bash
@@ -175,6 +176,18 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 14
+
+      # Job logs need a GitHub login, annotations do not: on failure the end of the build and app
+      # output is shown on the run page.
+      - name: Show the end of the logs
+        if: failure()
+        shell: bash
+        run: |
+          for log in build.log app.log codesign.txt; do
+            [ -f "$log" ] || continue
+            text="$(tail -n 60 "$log" | tr -d '' | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=End of $log::$text"
+          done
 
   # What release.yml would publish as latest.json, built from the files above (dry run: the
   # URLs point to a release of this version, which may not exist yet).
