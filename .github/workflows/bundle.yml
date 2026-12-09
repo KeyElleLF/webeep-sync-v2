@@ -185,15 +185,21 @@ jobs:
           retention-days: 14
 
       # Job logs need a GitHub login, annotations do not: on failure the end of the build and app
-      # output is shown on the run page.
+      # output is shown on the run page. An annotation keeps only about 4 KB, so routine lines
+      # (compiling, copying libraries) are left out and the rest is split into parts of 15 lines.
       - name: Show the end of the logs
         if: failure()
         shell: bash
         run: |
           for log in build.log app.log codesign.txt; do
             [ -f "$log" ] || continue
-            text="$(tail -n 150 "$log" | tr -d '\r' | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
-            echo "::error title=End of $log::$text"
+            tr -d '\r' < "$log" | sed 's/\x1b\[[0-9;]*m//g' \
+              | grep -vE 'Compiling |Setting rpath|Deploying |Copying |Calling |Skipping |patchelf' \
+              | tail -n 60 | split -l 15 - "$log.part."
+            for part in "$log".part.*; do
+              text="$(sed 's/%/%25/g' "$part" | awk '{printf "%s%%0A", $0}')"
+              echo "::error title=End of $log (${part##*.})::$text"
+            done
           done
 
   # What release.yml would publish as latest.json, built from the files above (dry run: the
