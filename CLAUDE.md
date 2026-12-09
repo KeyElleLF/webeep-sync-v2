@@ -19,7 +19,7 @@ annotate in corsivo nel piano di lavoro (§11).
 | 2 – semestri, stati, pulizia dei corsi superati | ✅ fatta, provata dall'utente (la divisione per semestre funziona) |
 | 3 – bacheca, scadenze, notifiche | ✅ fatta, provata in `tauri dev`. **Niente background** (vedi sotto) |
 | 5 – app installabile | ✅ installer NSIS creato; **non ancora provato installato** dall'utente |
-| 4 – CI, release, updater, Mac/Linux, diagnostica, i18n EN | ✅ fatta per Windows; **macOS e Linux preparati il 2026-12-09** (build in CI, non ancora rilasciati né provati da una persona) |
+| 4 – CI, release, updater, Mac/Linux, diagnostica, i18n EN | ✅ fatta per Windows; **macOS e Linux preparati il 2026-12-09** e **rilasciati con la 0.5.0** lo stesso giorno (non ancora provati da una persona) |
 
 Storia riscritta il 2026-11-13 in un unico commit pubblico (`99e1428`, versione 0.1.3) in vista della
 pubblicazione; identità git anonima (`…@users.noreply.github.com`). Guida per sviluppatori in
@@ -359,7 +359,7 @@ logica di sync e corsi.
   datati restano «non noto» (si corregge a mano o importando il piano).
 - Possibile riduzione dell'exe (21 MB dalla 0.1.3, era 13): la libreria PDF e `unwind` pesano circa 8 MB.
 - macOS e Linux (2026-12-09): manca la prova di una persona (login SSO, Portachiavi, Cestino,
-  notifiche, aggiornamento da una versione alla successiva) e il primo rilascio con i tre sistemi.
+  notifiche, aggiornamento da una versione alla successiva). Primo rilascio con i tre sistemi: 0.5.0.
 
 ---
 
