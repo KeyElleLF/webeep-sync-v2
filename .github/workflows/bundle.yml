@@ -63,9 +63,10 @@ jobs:
             bundle_dir: src-tauri/target/universal-apple-darwin/release/bundle
           # The oldest supported Ubuntu: an AppImage runs on systems at least as new as the one
           # it was built on.
+          # --verbose shows linuxdeploy's own output when the AppImage step fails.
           - name: linux
             os: ubuntu-22.04
-            args: ""
+            args: --verbose
             rust_targets: ""
             bundle_dir: src-tauri/target/release/bundle
     runs-on: ${{ matrix.os }}
@@ -104,6 +105,8 @@ jobs:
         shell: bash
         env:
           SIGN: ${{ inputs.sign == true }}
+          # linuxdeploy is itself an AppImage: run it extracted, without needing FUSE 2.
+          APPIMAGE_EXTRACT_AND_RUN: "1"
           TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.sign == true && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.sign == true && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         run: |
@@ -189,7 +192,7 @@ jobs:
         run: |
           for log in build.log app.log codesign.txt; do
             [ -f "$log" ] || continue
-            text="$(tail -n 60 "$log" | tr -d '\r' | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            text="$(tail -n 150 "$log" | tr -d '\r' | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=End of $log::$text"
           done
 
