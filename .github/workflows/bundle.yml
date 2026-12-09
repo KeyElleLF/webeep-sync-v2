@@ -104,14 +104,15 @@ jobs:
       - name: Build
         shell: bash
         env:
-          SIGN: ${{ inputs.sign == true }}
+          # Not "SIGN": linuxdeploy's AppImage plugin reads $SIGN as "GPG-sign the AppImage".
+          SIGN_UPDATER: ${{ inputs.sign == true }}
           # linuxdeploy is itself an AppImage: run it extracted, without needing FUSE 2.
           APPIMAGE_EXTRACT_AND_RUN: "1"
           TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.sign == true && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.sign == true && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         run: |
           args=(${{ matrix.args }})
-          if [ "$SIGN" = "true" ]; then
+          if [ "$SIGN_UPDATER" = "true" ]; then
             if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
               echo "::error::Signing asked for, but the TAURI_SIGNING_PRIVATE_KEY secret is missing"
               exit 1
