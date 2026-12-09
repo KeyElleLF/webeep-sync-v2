@@ -104,6 +104,10 @@ const EN: &[(&str, &str)] = &[
         "cannot access the system keychain: {}",
     ),
     (
+        "impossibile togliere il token salvato dal portachiavi di sistema: {}",
+        "cannot remove the saved token from the system keychain: {}",
+    ),
+    (
         "l'URL di ritorno non contiene un token",
         "the return URL contains no token",
     ),

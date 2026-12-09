@@ -4,13 +4,13 @@
 //! The window loads a remote URL and has no capability attached, so it cannot call any
 //! Tauri command (§12).
 
-use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 use thiserror::Error;
 use tokio::sync::oneshot;
-use tracing::{debug, warn};
+use tracing::{debug, info, warn};
 use url::Url;
 
 use super::token::{TokenError, WsToken, parse_launch_redirect};
@@ -113,8 +113,9 @@ pub async fn login(app: &AppHandle) -> Result<WsToken, LoginError> {
     let launch = launch_url(&passport).map_err(|e| LoginError::Window(e.to_string()))?;
     let (tx, rx) = oneshot::channel();
     let slot: OutcomeSlot = Arc::new(Mutex::new(Some(tx)));
+    let trace = Arc::new(NavTrace::default());
 
-    let window = build_window(app, launch, slot.clone())?;
+    let window = build_window(app, launch, slot.clone(), trace.clone())?;
     window.on_window_event(move |event| {
         if matches!(event, WindowEvent::Destroyed) {
             deliver(&slot, Outcome::Closed);
@@ -122,12 +123,59 @@ pub async fn login(app: &AppHandle) -> Result<WsToken, LoginError> {
     });
 
     match rx.await.unwrap_or(Outcome::Closed) {
-        Outcome::Closed => Err(LoginError::Cancelled),
+        Outcome::Closed => {
+            trace.report_closed();
+            Err(LoginError::Cancelled)
+        }
         Outcome::Redirect(raw) => {
             if let Err(err) = window.close() {
                 warn!("cannot close login window: {err}");
             }
             Ok(parse_launch_redirect(&raw, &passport, SIGNATURE_ROOTS)?)
+        }
+    }
+}
+
+/// What the login window went through, kept to explain a login that never completed: on macOS
+/// and Linux the webview might not report the `moodlemobile://` redirect, and the tester's log
+/// must say so. Only the host of the last page is logged, never its path or query.
+#[derive(Default)]
+struct NavTrace {
+    /// Last page the webview was allowed to load.
+    previous: Mutex<Option<Url>>,
+    /// `launch.php` was loaded: the token redirect should follow.
+    launch_reached: AtomicBool,
+}
+
+impl NavTrace {
+    fn previous(&self) -> MutexGuard<'_, Option<Url>> {
+        self.previous.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn record(&self, previous: &mut Option<Url>, url: &Url) {
+        if is_launch_page(url) {
+            self.launch_reached.store(true, Ordering::SeqCst);
+        }
+        *previous = Some(url.clone());
+    }
+
+    /// The window was closed after `launch.php` without the token redirect being caught.
+    fn missed_redirect(&self) -> bool {
+        self.launch_reached.load(Ordering::SeqCst)
+    }
+
+    fn report_closed(&self) {
+        let previous = self.previous();
+        let host = previous.as_ref().and_then(Url::host_str).unwrap_or("-");
+        if self.missed_redirect() {
+            warn!(
+                host,
+                "login window closed after launch.php was reached, but the moodlemobile:// token \
+                 redirect was never intercepted: this webview may not report custom-scheme \
+                 navigations"
+            );
+        } else {
+            info!(host, "login window closed before the login was completed");
         }
     }
 }
@@ -138,20 +186,21 @@ struct NavState {
     launch: Url,
     slot: OutcomeSlot,
     redirects: AtomicU32,
-    previous: Mutex<Option<Url>>,
+    trace: Arc<NavTrace>,
 }
 
 fn build_window(
     app: &AppHandle,
     launch: Url,
     slot: OutcomeSlot,
+    trace: Arc<NavTrace>,
 ) -> Result<WebviewWindow, LoginError> {
     let state = NavState {
         app: app.clone(),
         launch: launch.clone(),
         slot,
         redirects: AtomicU32::new(0),
-        previous: Mutex::new(None),
+        trace,
     };
     WebviewWindowBuilder::new(app, LOGIN_LABEL, WebviewUrl::External(launch))
         .title(LOGIN_TITLE)
@@ -164,10 +213,7 @@ fn build_window(
 }
 
 fn handle_navigation(url: &Url, state: &NavState) -> bool {
-    let mut previous = match state.previous.lock() {
-        Ok(guard) => guard,
-        Err(poisoned) => poisoned.into_inner(),
-    };
+    let mut previous = state.trace.previous();
     match decide(url, previous.as_ref()) {
         NavDecision::Allow => {
             debug!(host = url.host_str(), path = url.path(), "login navigation");
@@ -175,7 +221,7 @@ fn handle_navigation(url: &Url, state: &NavState) -> bool {
                 state.app.clone(),
                 url.host_str().unwrap_or_default().to_owned(),
             );
-            *previous = Some(url.clone());
+            state.trace.record(&mut previous, url);
             true
         }
         NavDecision::Block => {
@@ -283,6 +329,21 @@ mod tests {
                 "{page}"
             );
         }
+    }
+
+    #[test]
+    fn trace_notices_a_launch_page_without_token_redirect() {
+        let trace = NavTrace::default();
+        let mut previous = trace.previous().clone();
+        trace.record(
+            &mut previous,
+            &url("https://aunicalogin.polimi.it/aunicalogin/aunicalogin.jsp"),
+        );
+        assert!(!trace.missed_redirect());
+
+        trace.record(&mut previous, &url(LAUNCH));
+        assert!(trace.missed_redirect());
+        assert_eq!(previous, Some(url(LAUNCH)));
     }
 
     #[test]

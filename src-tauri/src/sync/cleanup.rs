@@ -168,7 +168,21 @@ fn remove_empty_dirs(root: &Path, dirs: HashSet<PathBuf>) {
 
 /// The real bin of the operating system.
 pub fn system_trash(path: &Path) -> Result<(), String> {
-    trash::delete(path).map_err(|e| e.to_string())
+    trash_context().delete(path).map_err(|e| e.to_string())
+}
+
+/// On macOS the default asks Finder through AppleScript: one process per file and a permission
+/// prompt ("WeBeep Sync wants to control Finder"). `NSFileManager` needs neither.
+fn trash_context() -> trash::TrashContext {
+    #[cfg(target_os = "macos")]
+    {
+        use trash::macos::{DeleteMethod, TrashContextExtMacos};
+        let mut context = trash::TrashContext::default();
+        context.set_delete_method(DeleteMethod::NsFileManager);
+        context
+    }
+    #[cfg(not(target_os = "macos"))]
+    trash::TrashContext::default()
 }
 
 #[cfg(test)]

@@ -199,3 +199,32 @@ fn a_file_that_cannot_be_moved_is_skipped() {
     assert_eq!(forget, ["key:b.pdf"]);
     assert!(course.exists("a.pdf"));
 }
+
+#[cfg(target_os = "macos")]
+#[test]
+fn macos_trash_does_not_go_through_finder() {
+    use trash::macos::{DeleteMethod, TrashContextExtMacos};
+    assert!(matches!(
+        trash_context().delete_method(),
+        DeleteMethod::NsFileManager
+    ));
+}
+
+/// Moves a real file to the system bin: run only by CI (`cargo test -- --ignored system_trash`),
+/// never by a plain `cargo test`, which would leave files in the developer's bin.
+#[test]
+#[ignore = "moves a file to the real system bin: CI only"]
+fn system_trash_moves_a_file_away() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("webeep-sync-trash-test.txt");
+    std::fs::write(&file, b"x").unwrap();
+    match system_trash(&file) {
+        Ok(()) => assert!(!file.exists()),
+        // Headless Linux runners may have no usable bin for /tmp: the error must be reported,
+        // and the file left where it was.
+        Err(err) => {
+            assert!(!err.is_empty());
+            assert!(file.exists());
+        }
+    }
+}

@@ -16,6 +16,8 @@ pub struct SessionInfo {
     pub logged_in: bool,
     pub fullname: Option<String>,
     pub moodle_release: Option<String>,
+    /// The system keychain is unusable: the token lives in memory until the app closes.
+    pub session_only: bool,
 }
 
 impl SessionInfo {
@@ -24,6 +26,7 @@ impl SessionInfo {
             logged_in: false,
             fullname: None,
             moodle_release: None,
+            session_only: false,
         }
     }
 }
@@ -50,6 +53,7 @@ async fn session_for(token: WsToken) -> CommandResult<SessionInfo> {
             logged_in: true,
             fullname: Some(info.fullname),
             moodle_release: info.release,
+            session_only: store::session_only(),
         }),
         Err(MoodleError::InvalidToken) => {
             info!("saved token rejected by WeBeep, clearing it");
