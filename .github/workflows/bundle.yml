@@ -122,7 +122,9 @@ jobs:
 
       - name: Collect the files to publish
         shell: bash
-        run: node scripts/collect-bundles.mjs "${{ matrix.bundle_dir }}" dist
+        run: |
+          node scripts/collect-bundles.mjs "${{ matrix.bundle_dir }}" dist
+          echo "::notice title=Files (${{ matrix.name }})::$(cd dist && ls -l | tail -n +2 | awk '{printf "%s %s bytes; ", $NF, $5}')"
 
       # Universal binary, ad-hoc signature (without it Apple Silicon calls a downloaded app
       # "damaged"), and the app starts: it creates its database and log folder.
@@ -146,6 +148,7 @@ jobs:
           [ "$alive" -eq 1 ]
           test -f "$HOME/Library/Application Support/it.webeepsync.app/webeep-sync.sqlite"
           ls "$HOME/Library/Logs/it.webeepsync.app"
+          echo "::notice title=macOS smoke test::archs: $archs; $(grep -E '^Signature=' codesign.txt); running after 20 s; database and log folder created"
 
       # The AppImage starts on a virtual display with a session bus (extracted, as the runner has
       # no FUSE 2), stays up for 25 s and creates its database.
@@ -169,6 +172,7 @@ jobs:
           export APPIMAGE_EXTRACT_AND_RUN=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
           dbus-run-session -- xvfb-run -a bash smoke.sh "$appimage"
           test -f "$HOME/.local/share/it.webeepsync.app/webeep-sync.sqlite"
+          echo "::notice title=Linux smoke test::AppImage running after 25 s under xvfb with a session bus; database created"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -185,7 +189,7 @@ jobs:
         run: |
           for log in build.log app.log codesign.txt; do
             [ -f "$log" ] || continue
-            text="$(tail -n 60 "$log" | tr -d '' | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            text="$(tail -n 60 "$log" | tr -d '\r' | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=End of $log::$text"
           done
 
